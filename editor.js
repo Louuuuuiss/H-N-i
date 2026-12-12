@@ -25,7 +25,10 @@
   let token = sessionStorage.getItem(TOKEN_KEY) || "";
   let weatherCache = { location: "", promise: null, data: null, loadedAt: 0 };
   let fxRate = null, fxAmount = "";
-  const FX_CURRENCY = { hanoi: ["VND", "₫"], korea: ["KRW", "₩"] }[TRIP_ID] || ["KRW", "₩"];
+  const DEFAULT_CURRENCY = { hanoi: "VND", korea: "KRW" }[TRIP_ID] || "KRW";
+  const CURRENCY_SYMBOLS = { KRW: "₩", VND: "₫", JPY: "¥", TWD: "NT$", USD: "US$", THB: "฿", EUR: "€", HKD: "HK$", SGD: "S$", CNY: "¥", GBP: "£", AUD: "A$" };
+  const tripCurrency = () => String(state?.currency || window.TRIP_CURRENCY || DEFAULT_CURRENCY).toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3) || DEFAULT_CURRENCY;
+  let fxCurrencyUsed = "";
 
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const safeUrl = value => { try { const u = new URL(value); return ["https:", "http:"].includes(u.protocol) ? u.href : ""; } catch { return ""; } };
@@ -37,7 +40,7 @@
       const seed = JSON.parse(JSON.stringify(window.TRIP_SEED));
       seed.days ||= []; seed.places ||= { attractions: [], entertainment: [], food: [] };
       seed.places.attractions ||= []; seed.places.entertainment ||= []; seed.places.food ||= [];
-      seed.flights ||= []; seed.tagOptions ||= {}; seed.weatherLocation ||= DEFAULT_WEATHER; seed.seedVersion = window.TRIP_SEED_VERSION || seed.seedVersion || 1;
+      seed.flights ||= []; seed.tagOptions ||= {}; seed.weatherLocation ||= DEFAULT_WEATHER; seed.currency ||= window.TRIP_CURRENCY || DEFAULT_CURRENCY; seed.seedVersion = window.TRIP_SEED_VERSION || seed.seedVersion || 1;
       return seed;
     }
     const dayNodes = [...document.querySelectorAll("#sec-itinerary > div.bg-white")];
@@ -371,7 +374,8 @@
       });
       if (weatherCache.location === String(state.weatherLocation || "").trim() && weatherCache.data) renderDayWeather(weatherCache.location, weatherCache.data);
       let fxRow = document.getElementById("trip-fx-row");
-      if (!fxRow) {
+      if (fxRow && fxCurrencyUsed !== tripCurrency()) { fxRow.remove(); fxRow = null; fxRate = null; }
+      if (!fxRow) { fxCurrencyUsed = tripCurrency(); const FX_CURRENCY = [fxCurrencyUsed, CURRENCY_SYMBOLS[fxCurrencyUsed] || fxCurrencyUsed];
         fxRow = el("div", "trip-fx-row"); fxRow.id = "trip-fx-row";
         const fxInput = el("input", "trip-fx-input"); fxInput.type = "number"; fxInput.inputMode = "decimal"; fxInput.placeholder = "輸入金額"; fxInput.setAttribute("aria-label", "匯率換算金額");
         const fxOut = el("span", "trip-fx-out", "= NT$ —");
@@ -793,7 +797,7 @@
     return '<label class="edit-label flight-time-editor">' + esc(label) + '（24 小時制）<input class="edit-input time-wheel" type="time" lang="en-GB" step="60" name="' + name + '" aria-label="' + esc(label) + '" value="' + esc(time) + '" /></label>';
   }
   function tabContents() {
-    if (activeTab === "trip") return `<div class="editor-section-intro"><span class="editor-section-kicker">TRIP SETTINGS</span><h3>旅程基本資料</h3><p>設定名稱、日期與天數，這些資訊會顯示在頁首。</p></div><div class="edit-grid trip-settings-grid">${input("國旗／圖示", "flag", state.flag, "text", "例如 🇯🇵")}${input("旅程標題", "title", state.title)}${input("日期範圍", "dateRange", state.dateRange)}${input("行程天數說明", "duration", state.duration)}${input("天氣地區", "weatherLocation", state.weatherLocation || "", "text", DEFAULT_WEATHER ? "例如 " + DEFAULT_WEATHER : "例如 Seoul, South Korea")}</div>`;
+    if (activeTab === "trip") return `<div class="editor-section-intro"><span class="editor-section-kicker">TRIP SETTINGS</span><h3>旅程基本資料</h3><p>設定名稱、日期與天數，這些資訊會顯示在頁首。</p></div><div class="edit-grid trip-settings-grid">${input("國旗／圖示", "flag", state.flag, "text", "例如 🇯🇵")}${input("旅程標題", "title", state.title)}${input("日期範圍", "dateRange", state.dateRange)}${input("行程天數說明", "duration", state.duration)}${input("貨幣代碼（匯率換算）", "currency", state.currency || DEFAULT_CURRENCY, "text", "例如 KRW / VND / JPY")}${input("天氣地區", "weatherLocation", state.weatherLocation || "", "text", DEFAULT_WEATHER ? "例如 " + DEFAULT_WEATHER : "例如 Seoul, South Korea")}</div>`;
     if (activeTab === "flights") {
       state.flights ||= [];
       const cards = state.flights.map((flight, i) => '<section class="edit-card editor-flight-card"><div class="editor-card-heading"><strong>' + esc(flight.direction || "航班") + ' · ' + esc(flight.flightNumber || "新航班") + '</strong><button type="button" class="edit-button tiny danger" data-delete-flight="' + i + '">移除此航班</button></div><div class="edit-grid flight-fields">' +

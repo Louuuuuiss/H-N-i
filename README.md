@@ -32,3 +32,8 @@
 登入密碼與簽章金鑰使用 Cloudflare Worker Secrets 設定，不放在公開的網頁原始碼中。更新密碼請在 Worker 設定新的 `ADMIN_PASSWORD` secret；`AUTH_SECRET` 用於登入嘗試限制，請保留為隨機機密值。Worker 僅接受來自本 GitHub Pages 網站的瀏覽器來源。
 
 **重要：多國隔離需要重新部署 Worker 才生效。** 在 `worker/` 目錄使用 Wrangler 部署（`wrangler deploy`），並先套用 `schema.sql` 中尚未套用的 D1 結構。未重新部署前，舊 Worker 會忽略 `trip` 參數，所有國家會讀寫同一個 `editor-v1` section，可能互相覆蓋；部署完成前請勿在韓國／新國家頁面儲存編輯。
+
+## 貨幣設定（公版）
+
+- 每個國家行程有自己的 `currency` 欄位（河內 VND、韓國 KRW、新國家預設 KRW），登入編輯 → 基本資料 → 貨幣代碼可改（KRW/VND/JPY/THB/USD/TWD/EUR/HKD/SGD/CNY 等），儲存後該國匯率列自動換幣別換算台幣。
+- 預估花費支援多幣別自動辨識（₩/韓元、VND/700K、NT$、¥、฿、US$），依行程項目或店家卡片價格加總。
