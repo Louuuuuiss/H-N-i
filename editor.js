@@ -31,6 +31,13 @@
   const textOf = (node, selector) => node.querySelector(selector)?.textContent.trim() || "";
 
   function captureInitial() {
+    if (window.TRIP_SEED && typeof window.TRIP_SEED === "object") {
+      const seed = JSON.parse(JSON.stringify(window.TRIP_SEED));
+      seed.days ||= []; seed.places ||= { attractions: [], entertainment: [], food: [] };
+      seed.places.attractions ||= []; seed.places.entertainment ||= []; seed.places.food ||= [];
+      seed.flights ||= []; seed.tagOptions ||= {}; seed.weatherLocation ||= DEFAULT_WEATHER;
+      return seed;
+    }
     const dayNodes = [...document.querySelectorAll("#sec-itinerary > div.bg-white")];
     const days = dayNodes.map(day => {
       const header = day.querySelector(".bg-slate-800");
@@ -69,7 +76,7 @@
       flag: document.querySelector("header .text-2xl")?.textContent.trim() || "✈️",
       title: h1?.textContent.trim() || "旅行行程",
       dateRange: document.querySelector("header p")?.textContent.trim() || "",
-      duration: document.querySelector("header span.bg-red-800")?.textContent.trim() || "",
+      duration: document.querySelector("header span[data-duration]")?.textContent.trim() || "",
       weatherLocation: DEFAULT_WEATHER,
       days,
       places: { attractions: attractionItems, entertainment: entertainmentItems, food: foodItems },
@@ -303,7 +310,6 @@
         ? monthNames[Number(matches[0][1]) - 1] + " " + matches[0][2] + " — " + monthNames[Number(matches[1][1]) - 1] + " " + matches[1][2] + (daysCount ? "　·　" + daysCount + " DAYS" : "")
         : (tripHeaderDateRange() + (daysCount ? "　·　" + daysCount + " DAYS" : ""));
     }
-    document.querySelector("header span.bg-red-800")?.remove();
     refreshTripWeather();
     renderFlightSummary();
     const itinerary = document.getElementById("sec-itinerary");
@@ -490,7 +496,7 @@
       } else {
         const foodTags = {
           "米其林一星": ["⭐ 一星", "bg-amber-100", "text-amber-800"],
-          "必比登": ["🍲 必比登", "bg-red-100", "text-red-700"],
+          "必比登": ["🍲 必比登", "bg-amber-100", "text-amber-800"],
           "米其林入選": ["米其林入選", "bg-slate-100", "text-slate-700"]
         };
         const [displayCategory, background, foreground] = foodTags[category] || [category || badge, "bg-slate-100", "text-slate-700"];
@@ -518,17 +524,17 @@
     const categories = [...new Set(items.map(item => item.category).filter(Boolean))];
     const activeFilter = filters.get(section.id) || "all";
     const makeButton = (name, category) => {
-      const button = el("button", `${className} ${category === activeFilter ? "active bg-red-600 text-white" : "bg-white text-slate-600 border border-slate-200"} text-xs px-3 py-1.5 rounded-full font-medium shrink-0`, name);
+      const button = el("button", `${className} ${category === activeFilter ? "active text-white" : "bg-white text-slate-600 border border-slate-200"} text-xs px-3 py-1.5 rounded-full font-medium shrink-0`, name);
       button.type = "button";
       button.setAttribute("aria-pressed", String(category === activeFilter));
       button.addEventListener("click", () => {
         filters.set(section.id, category);
         holder.querySelectorAll("button").forEach(b => {
-          b.classList.remove("bg-red-600", "text-white", "active");
+          b.classList.remove("text-white", "active");
           b.classList.add("bg-white", "text-slate-600");
           b.setAttribute("aria-pressed", "false");
         });
-        button.classList.add("bg-red-600", "text-white", "active");
+        button.classList.add("text-white", "active");
         button.classList.remove("bg-white", "text-slate-600");
         button.setAttribute("aria-pressed", "true");
         applyPlaceFilter(section, category, datasetKey);
@@ -542,7 +548,7 @@
   }
 
   function loginDialog() {
-    showDialog(`<h2 class="text-xl font-bold mb-2">管理者登入</h2><p class="text-sm text-slate-500 mb-4">輸入密碼進入行程編輯模式。</p><form id="login-form"><label class="edit-label">密碼<input name="password" type="password" autocomplete="current-password" required class="edit-input" /></label><p id="login-error" class="text-sm text-red-600 mt-2"></p><div class="flex justify-end gap-2 mt-5"><button type="button" class="edit-button secondary" data-close>取消</button><button class="edit-button">登入</button></div></form>`);
+    showDialog(`<h2 class="text-xl font-bold mb-2">管理者登入</h2><p class="text-sm text-slate-500 mb-4">輸入密碼進入行程編輯模式。</p><form id="login-form"><label class="edit-label">密碼<input name="password" type="password" autocomplete="current-password" required class="edit-input" /></label><p id="login-error" class="text-sm mt-2" style="color:#b91c1c"></p><div class="flex justify-end gap-2 mt-5"><button type="button" class="edit-button secondary" data-close>取消</button><button class="edit-button">登入</button></div></form>`);
     document.getElementById("login-form").addEventListener("submit", async event => {
       event.preventDefault(); const error = document.getElementById("login-error");
       try { const result = await api("/api/login", { method: "POST", body: JSON.stringify({ password: new FormData(event.currentTarget).get("password") }) }); token = result.token; sessionStorage.setItem(TOKEN_KEY, token); editorHasUnsavedChanges = false; closeDialog(); editDialog(); }
@@ -768,7 +774,7 @@
   }
 
   function addTagDialog(key) {
-    showDialog(`<h2 class="text-xl font-bold mb-2">新增${labels[key]}標籤</h2><p class="text-sm text-slate-500 mb-4">建立後可在項目的標籤欄選用，儲存旅程後會保留。</p><form id="new-tag-form"><label class="edit-label">標籤名稱<input name="tag" class="edit-input" maxlength="100" required placeholder="例如 SPA／Massage" /></label><p id="tag-error" class="text-sm text-red-600 mt-2"></p><div class="flex justify-end gap-2 mt-5"><button type="button" class="edit-button secondary" data-close>取消</button><button class="edit-button">新增標籤</button></div></form>`);
+    showDialog(`<h2 class="text-xl font-bold mb-2">新增${labels[key]}標籤</h2><p class="text-sm text-slate-500 mb-4">建立後可在項目的標籤欄選用，儲存旅程後會保留。</p><form id="new-tag-form"><label class="edit-label">標籤名稱<input name="tag" class="edit-input" maxlength="100" required placeholder="例如 SPA／Massage" /></label><p id="tag-error" class="text-sm mt-2" style="color:#b91c1c"></p><div class="flex justify-end gap-2 mt-5"><button type="button" class="edit-button secondary" data-close>取消</button><button class="edit-button">新增標籤</button></div></form>`);
     document.getElementById("new-tag-form").addEventListener("submit", event => {
       event.preventDefault();
       const value = String(new FormData(event.currentTarget).get("tag") || "").trim();
@@ -789,7 +795,7 @@
   function editTagDialog(key, index) {
     const oldTag = state.tagOptions?.[key]?.[index];
     if (oldTag === undefined) return;
-    showDialog(`<h2 class="text-xl font-bold mb-2">編輯標籤</h2><p class="text-sm text-slate-500 mb-4">改名後，所有使用此標籤的項目與篩選會一起更新。</p><form id="edit-tag-form"><label class="edit-label">標籤名稱<input name="tag" class="edit-input" maxlength="100" required value="${esc(oldTag)}" /></label><p id="tag-error" class="text-sm text-red-600 mt-2"></p><div class="flex justify-end gap-2 mt-5"><button type="button" class="edit-button secondary" data-close>取消</button><button class="edit-button">儲存名稱</button></div></form>`);
+    showDialog(`<h2 class="text-xl font-bold mb-2">編輯標籤</h2><p class="text-sm text-slate-500 mb-4">改名後，所有使用此標籤的項目與篩選會一起更新。</p><form id="edit-tag-form"><label class="edit-label">標籤名稱<input name="tag" class="edit-input" maxlength="100" required value="${esc(oldTag)}" /></label><p id="tag-error" class="text-sm mt-2" style="color:#b91c1c"></p><div class="flex justify-end gap-2 mt-5"><button type="button" class="edit-button secondary" data-close>取消</button><button class="edit-button">儲存名稱</button></div></form>`);
     document.getElementById("edit-tag-form").addEventListener("submit", event => {
       event.preventDefault();
       const updated = String(new FormData(event.currentTarget).get("tag") || "").trim();
@@ -932,20 +938,18 @@
     const style = document.createElement("style"); style.textContent = `
       .editor-overlay{position:fixed;inset:0;z-index:1000;background:#0f172a99;display:flex;align-items:center;justify-content:center;padding:12px}
       .editor-panel{width:min(100%,440px);max-height:94vh;overflow:auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 20px 60px #0004}.editor-panel.wide{width:min(100%,860px)}
-      .edit-tabs{display:flex;gap:6px;overflow:auto;padding-bottom:12px;margin-bottom:12px}.edit-tab{white-space:nowrap;border:1px solid #e2e8f0;border-radius:999px;padding:7px 12px;background:#fff;color:#475569;font-size:13px}.edit-tab.active,.edit-button{background:#b91c1c;color:#fff;border:0}
+      .edit-tabs{display:flex;gap:6px;overflow:auto;padding-bottom:12px;margin-bottom:12px}.edit-tab{white-space:nowrap;border:1px solid #e2e8f0;border-radius:999px;padding:7px 12px;background:#fff;color:#475569;font-size:13px}.edit-tab.active,.edit-button{background:#0f766e;color:#fff;border:0}
       .edit-button{border-radius:8px;padding:9px 13px;font-size:13px;font-weight:600}.time-wheel{min-height:42px;appearance:auto}.time-wheel-group{display:grid;grid-template-columns:1fr 1fr;gap:10px;grid-column:1/-1;min-width:0}.time-point{border:1px solid #e2e8f0;border-radius:10px;background:#fff;padding:9px}.time-point>strong{display:block;font-size:12px;color:#475569;margin-bottom:6px}.time-units{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.time-units label{font-size:10px;color:#64748b;display:flex;flex-direction:column;gap:3px}.time-units .edit-input{padding:7px 4px;text-align:center}@media(max-width:640px){.time-wheel-group{grid-template-columns:1fr}.time-point{padding:8px}.time-units{gap:8px}}
       button:not(:disabled){transition:transform .12s ease,filter .12s ease,box-shadow .12s ease;-webkit-tap-highlight-color:transparent}
       button:not(:disabled):active{transform:scale(.96);filter:brightness(.91);box-shadow:inset 0 2px 5px rgba(15,23,42,.22)}
       button:focus-visible{outline:2px solid #dc2626;outline-offset:2px}.edit-button.secondary{background:#f1f5f9;color:#334155}.edit-button.danger{background:#fee2e2;color:#b91c1c}.edit-button.tiny{padding:6px 9px;font-size:12px}
-      .edit-label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:#475569;min-width:0}.edit-input{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:9px;font-size:14px;color:#0f172a;background:#fff}.edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.edit-row{display:grid;grid-template-columns:1fr 1.5fr 1.5fr auto;gap:8px;align-items:end;border-top:1px solid #e2e8f0;padding:10px 0}.time-wheel-group{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end;min-width:250px}.time-wheel-group.single-time-wheel{grid-template-columns:minmax(0,1fr);max-width:280px}.time-range-separator{padding-bottom:10px;color:#64748b;font-weight:700}.edit-row>.time-wheel-group{grid-column:1/-1}@media(min-width:641px){.edit-row{grid-template-columns:minmax(250px,1.5fr) 1.2fr 1.5fr auto}.edit-row>.time-wheel-group{grid-column:auto}}.edit-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin:10px 0}.edit-card summary{cursor:pointer;font-weight:700;font-size:14px}.favorite-toggle{flex:0 0 auto;width:32px;height:32px;border-radius:9999px;color:#94a3b8;font-size:23px;line-height:1;display:inline-flex;align-items:center;justify-content:center;transition:color .15s,transform .15s}.favorite-toggle:hover{transform:scale(1.08)}.favorite-toggle:disabled{cursor:default;opacity:.85}.favorite-toggle.is-favorite{color:#dc2626}.favorite-toggle:focus-visible{outline:2px solid #dc2626;outline-offset:2px}.trip-editor-login,.trip-editor-share{border:0;border-radius:999px;background:#fff;color:#b91c1c;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}.trip-editor-share{background:#fee2e2;color:#7f1d1d}.shared-favorites-banner{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;font-weight:600}.shared-favorites-banner.error{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+      .edit-label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:#475569;min-width:0}.edit-input{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:9px;font-size:14px;color:#0f172a;background:#fff}.edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.edit-row{display:grid;grid-template-columns:1fr 1.5fr 1.5fr auto;gap:8px;align-items:end;border-top:1px solid #e2e8f0;padding:10px 0}.time-wheel-group{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end;min-width:250px}.time-wheel-group.single-time-wheel{grid-template-columns:minmax(0,1fr);max-width:280px}.time-range-separator{padding-bottom:10px;color:#64748b;font-weight:700}.edit-row>.time-wheel-group{grid-column:1/-1}@media(min-width:641px){.edit-row{grid-template-columns:minmax(250px,1.5fr) 1.2fr 1.5fr auto}.edit-row>.time-wheel-group{grid-column:auto}}.edit-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin:10px 0}.edit-card summary{cursor:pointer;font-weight:700;font-size:14px}.favorite-toggle{flex:0 0 auto;width:32px;height:32px;border-radius:9999px;color:#94a3b8;font-size:23px;line-height:1;display:inline-flex;align-items:center;justify-content:center;transition:color .15s,transform .15s}.favorite-toggle:hover{transform:scale(1.08)}.favorite-toggle:disabled{cursor:default;opacity:.85}.favorite-toggle.is-favorite{color:#dc2626}.favorite-toggle:focus-visible{outline:2px solid #dc2626;outline-offset:2px}.trip-editor-login,.trip-editor-share{border:0;border-radius:999px;background:#fff;color:#0f766e;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}.trip-editor-share{background:#fee2e2;color:#7f1d1d}.shared-favorites-banner{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;font-weight:600}.shared-favorites-banner.error{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
       @media(max-width:640px){.editor-overlay{padding:0;align-items:flex-end}.editor-panel,.editor-panel.wide{width:100%;max-height:96vh;border-radius:16px 16px 0 0;padding:16px}.edit-grid{grid-template-columns:1fr}.edit-row{grid-template-columns:1fr 1fr}.edit-row .edit-label:nth-child(3){grid-column:1/-1}.edit-row button{justify-self:start}}
       /* Travel planner refresh: preserve Hanoi content and features while refining the layout. */
       :root{--trip-teal:#168f91;--trip-teal-dark:#126f73;--trip-ink:#173b40;--trip-canvas:#f4f8f7;--trip-line:#dcebea}
       html{scroll-behavior:smooth;scroll-padding-top:92px}
       body{background:var(--trip-canvas)!important;color:var(--trip-ink)!important;padding-bottom:88px!important}
       header.sticky{background:#fff!important;color:var(--trip-ink)!important;border-bottom:1px solid var(--trip-line);box-shadow:0 5px 18px rgba(18,65,68,.06)!important}
-      header .text-red-100{color:#789395!important}
-      header span.bg-red-800{background:#eaf6f5!important;color:var(--trip-teal-dark)!important}
       header h1{letter-spacing:.01em}
       .trip-editor-login,.trip-editor-share{border:1px solid #c9e3e1!important;background:#f2fbfa!important;color:var(--trip-teal-dark)!important;padding:9px 13px!important;box-shadow:0 2px 8px rgba(22,143,145,.08)}
       main.max-w-md{max-width:780px!important;padding:22px 18px 32px!important}
@@ -1024,7 +1028,6 @@
       .trip-eyebrow{display:block;margin-bottom:5px;color:#198e8b;font-size:10px;letter-spacing:.18em;font-weight:800}
       header.sticky>div:first-child>div{min-width:0}
       header.sticky>div:first-child h1{margin:0 0 3px}
-      header.sticky span.bg-red-800{border:1px solid #b6e0dd;border-radius:999px;padding:9px 12px!important;background:#f8ffff!important;color:#257a78!important;font-size:11px}
       #trip-day-picker{padding:12px 18px 15px}
       .trip-day-choice{flex-basis:66px;min-height:88px}
       #sec-itinerary>h2{display:none}
@@ -1126,7 +1129,6 @@
       @media(max-width:640px){body:not([data-active-tab="sec-itinerary"]) .tab-content:not(.hidden)>h2{top:0;padding:10px 2px}.trip-header-actions{gap:5px!important}.trip-header-actions .trip-editor-login,.trip-header-actions .trip-add-home{padding:7px 8px!important;font-size:10px!important}}
       .weather-credit{display:inline-flex;margin-top:4px;color:#819198;font-size:9px;line-height:1.3;text-decoration:none}
       .weather-credit:hover{text-decoration:underline;color:#198e8b}
-      header span.bg-red-800{display:none!important;max-width:148px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       .trip-day-choice{min-height:104px}
       .trip-day-choice .trip-day-weather{font-size:9px;font-weight:800;color:#347b79;white-space:nowrap;line-height:1.15}
       .trip-day-choice.active .trip-day-weather{color:#fff}
