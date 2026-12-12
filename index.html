@@ -75,6 +75,7 @@
     if(!s||s==="hanoi"||s==="korea")s="trip-"+Date.now().toString(36);
     return s.slice(0,40);
   }
+  function guessFlag(name){var g=[["日本|東京|大阪|京都|北海道|沖繩|宮古","🇯🇵"],["韓國|首爾|釜山","🇰🇷"],["越南|河內|胡志明|峴港","🇻🇳"],["泰國|曼谷|清邁","🇹🇭"],["美國|紐約|洛杉磯","🇺🇸"],["香港","🇭🇰"],["新加坡","🇸🇬"],["中國|上海|北京","🇨🇳"],["英國|倫敦","🇬🇧"],["澳洲|雪梨|墨爾本","🇦🇺"],["法國|巴黎","🇫🇷"],["德國","🇩🇪"],["義大利","🇮🇹"],["西班牙","🇪🇸"],["荷蘭","🇳🇱"],["台灣|台北","🇹🇼"],["馬來西亞|吉隆坡","🇲🇾"],["菲律賓|宿霧","🇵🇭"],["印尼|峇里","🇮🇩"]];for(var i=0;i<g.length;i++){if(new RegExp(g[i][0]).test(name))return g[i][1]}return "✈️"}
   function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   function render(){
     var s=load();
@@ -84,7 +85,7 @@
     box.innerHTML=list.map(function(c){
       if(c.href.indexOf("./trip/")===0&&c.href.indexOf("currency=")<0){var g=[["日本|東京|大阪|京都|北海道|沖繩|宮古","JPY"],["韓國|首爾|釜山","KRW"],["越南|河內|胡志明|峴港","VND"],["泰國|曼谷|清邁","THB"],["美國|紐約","USD"],["香港","HKD"],["新加坡","SGD"],["中國|上海|北京","CNY"],["英國|倫敦","GBP"],["澳洲|雪梨","AUD"],["法國|德國|義大利|西班牙|巴黎","EUR"]];var cur=c.currency||"USD";for(var i=0;i<g.length;i++){if(new RegExp(g[i][0]).test(c.name)){cur=g[i][1];break}}c.href+="&currency="+cur}
       return '<div class="card"><a href="'+esc(c.href)+'">'
-        +'<span class="flag">'+esc(c.flag||"✈️")+'</span><span><span class="name">'+esc(c.name)+'</span>'
+        +'<span class="flag">'+esc((!c.flag||c.flag==="✈️")?guessFlag(c.name):c.flag)+'</span><span><span class="name">'+esc(c.name)+'</span>'
         +(c.date?'<div class="date">'+esc(c.date)+'</div>':'')+'</span><span class="go">›</span></a>'
         +'<button type="button" class="del" data-del="'+esc(c.id)+'" aria-label="刪除 '+esc(c.name)+'">刪除</button></div>';
     }).join("");
@@ -103,7 +104,7 @@
   document.getElementById("add-form").addEventListener("submit",function(e){
     e.preventDefault();
     var name=document.getElementById("name").value.trim();
-    var flag=document.getElementById("flag").value.trim()||"✈️";
+    var flag=document.getElementById("flag").value.trim(); if(!flag||flag==="✈️")flag=guessFlag(name);
     var date=document.getElementById("date").value.trim();
     var currency=document.getElementById("currency").value;
     if(!currency){var guess=[["日本|東京|大阪|京都|北海道|沖繩","JPY"],["韓國|首爾|釜山","KRW"],["越南|河內|胡志明|峴港","VND"],["泰國|曼谷|清邁","THB"],["美國|紐約|洛杉磯","USD"],["香港","HKD"],["新加坡","SGD"],["中國|上海|北京","CNY"],["英國|倫敦","GBP"],["澳洲|雪梨|墨爾本","AUD"],["法國|德國|義大利|西班牙|荷蘭|巴黎","EUR"],["台灣|台北","TWD"]];for(var i=0;i<guess.length;i++){if(new RegExp(guess[i][0]).test(name)){currency=guess[i][1];break}}currency=currency||"USD"}
