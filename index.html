@@ -34,7 +34,7 @@
 </style>
 </head>
 <body>
-<header><div class="wrap"><span class="flag">✈️</span><div style="flex:1"><h1>旅遊行程</h1><p>選擇國家，查看各自獨立的行程</p></div><button type="button" id="refresh" aria-label="重新整理" title="重新整理" style="border:0;background:rgba(255,255,255,.18);color:#fff;width:40px;height:40px;border-radius:999px;font-size:19px;cursor:pointer">↻</button></div></header>
+<header><div class="wrap"><span class="flag">✈️</span><div style="flex:1"><h1>旅遊行程</h1><p>選擇國家，查看各自獨立的行程</p></div><button type="button" id="login-btn" style="border:0;background:rgba(255,255,255,.18);color:#fff;padding:0 14px;height:40px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer">登入編輯</button><button type="button" id="refresh" aria-label="重新整理" title="重新整理" style="border:0;background:rgba(255,255,255,.18);color:#fff;width:40px;height:40px;border-radius:999px;font-size:19px;cursor:pointer">↻</button></div></header>
 <main>
   <h2>🌏 國家行程</h2>
   <div id="cards"></div>
@@ -58,7 +58,7 @@
     <input id="date" maxlength="40" placeholder="例如：2027/04/01 - 04/05">
     <button class="primary" type="submit">新增並建立行程</button>
     <button class="ghost" type="button" id="restore">還原預設國家（河內／韓國）</button>
-    <p class="hint">每個國家的行程、收藏與編輯內容各自獨立儲存，不會互相覆蓋。刪除卡片會一併刪除該國已儲存的行程資料（需管理密碼，無法復原）；預設國家刪除後可用「還原預設」加回入口，但資料不會回復。</p>
+    <p class="hint">每個國家的行程、收藏與編輯內容各自獨立儲存，不會互相覆蓋。刪除卡片會一併刪除該國已儲存的行程資料（需登入編輯，無法復原）；預設國家刪除後可用「還原預設」加回入口，但資料不會回復。</p>
   </form>
 </main>
 <script>
@@ -77,7 +77,7 @@
   }
   function guessFlag(name){var g=[["日本|東京|大阪|京都|北海道|沖繩|宮古","🇯🇵"],["韓國|首爾|釜山","🇰🇷"],["越南|河內|胡志明|峴港","🇻🇳"],["泰國|曼谷|清邁","🇹🇭"],["美國|紐約|洛杉磯","🇺🇸"],["香港","🇭🇰"],["新加坡","🇸🇬"],["中國|上海|北京","🇨🇳"],["英國|倫敦","🇬🇧"],["澳洲|雪梨|墨爾本","🇦🇺"],["法國|巴黎","🇫🇷"],["德國","🇩🇪"],["義大利","🇮🇹"],["西班牙","🇪🇸"],["荷蘭","🇳🇱"],["台灣|台北","🇹🇼"],["馬來西亞|吉隆坡","🇲🇾"],["菲律賓|宿霧","🇵🇭"],["印尼|峇里","🇮🇩"]];for(var i=0;i<g.length;i++){if(new RegExp(g[i][0]).test(name))return g[i][1]}return "✈️"}
   function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-  function render(){
+  var API="https://hanoi-trip-editor-api.weiding741-0f0.workers.dev";function token(){return sessionStorage.getItem("trip-home-token")||""}function render(){document.getElementById("login-btn").textContent=token()?"登出":"登入編輯";document.getElementById("add-form").style.display=token()?"":"none";
     var s=load();
     var list=DEFAULTS.filter(function(d){return s.hidden.indexOf(d.id)<0}).concat(s.custom);
     var box=document.getElementById("cards");
@@ -87,21 +87,15 @@
       return '<div class="card"><a href="'+esc(c.href)+'">'
         +'<span class="flag">'+esc((!c.flag||c.flag==="✈️")?guessFlag(c.name):c.flag)+'</span><span><span class="name">'+esc(c.name)+'</span>'
         +(c.date?'<div class="date">'+esc(c.date)+'</div>':'')+'</span><span class="go">›</span></a>'
-        +'<button type="button" class="del" data-del="'+esc(c.id)+'" aria-label="刪除 '+esc(c.name)+'">刪除</button></div>';
+        +(token()?'<button type="button" class="del" data-del="'+esc(c.id)+'" aria-label="刪除 '+esc(c.name)+'">刪除</button>':'')+'</div>';
     }).join("");
     box.querySelectorAll("[data-del]").forEach(function(btn){
       btn.addEventListener("click",function(){
         var id=btn.getAttribute("data-del");
         var item=list.filter(function(c){return c.id===id})[0];
         if(!confirm("確定刪除「"+(item?item.name:id)+"」嗎？\n已儲存的行程資料也會一併刪除，無法復原。"))return;
-        var pw=prompt("請輸入管理密碼以刪除已儲存行程：");
-        if(pw===null)return;
-        var API="https://hanoi-trip-editor-api.weiding741-0f0.workers.dev";
-        fetch(API+"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pw})})
-        .then(function(r){return r.json()}).then(function(d){
-          if(!d.token)throw new Error(d.error||"登入失敗");
-          return fetch(API+"/api/content?trip="+encodeURIComponent(id),{method:"DELETE",headers:{Authorization:"Bearer "+d.token}});
-        }).then(function(r){return r.json()}).then(function(d){
+        if(!token()){alert("請先登入編輯。");return}
+        fetch(API+"/api/content?trip="+encodeURIComponent(id),{method:"DELETE",headers:{Authorization:"Bearer "+token()}}).then(function(r){return r.json()}).then(function(d){
           if(!d.deleted)throw new Error(d.error||"刪除失敗");
           var st=load();
           if(DEFAULTS.some(function(x){return x.id===id})){if(st.hidden.indexOf(id)<0)st.hidden.push(id)}
@@ -128,6 +122,13 @@
   });
   document.getElementById("restore").addEventListener("click",function(){
     var s=load();s.hidden=[];save(s);render();
+  });
+  document.getElementById("login-btn").addEventListener("click",function(){
+    if(token()){fetch(API+"/api/logout",{method:"POST",headers:{Authorization:"Bearer "+token()},body:"{}"}).catch(function(){});sessionStorage.removeItem("trip-home-token");render();return}
+    var pw=prompt("請輸入管理密碼：");if(pw===null)return;
+    fetch(API+"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pw})})
+    .then(function(r){return r.json()}).then(function(d){if(!d.token)throw new Error(d.error||"登入失敗");sessionStorage.setItem("trip-home-token",d.token);render()})
+    .catch(function(e){alert(e.message)});
   });
   document.getElementById("refresh").addEventListener("click",function(){var u=new URL(location.href);u.searchParams.set("r",Date.now());location.replace(u.toString())});
   render();
