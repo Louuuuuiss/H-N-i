@@ -44,6 +44,16 @@
       <div><label for="flag">旗幟</label><input id="flag" maxlength="8" placeholder="🇯🇵"></div>
       <div><label for="name">國家／城市名 *</label><input id="name" required maxlength="30" placeholder="例如：日本東京"></div>
     </div>
+    <label for="currency">貨幣</label>
+    <select id="currency">
+      <option value="">自動判斷（依國家名）</option>
+      <option value="JPY">日圓 JPY ¥</option><option value="KRW">韓元 KRW ₩</option>
+      <option value="VND">越南盾 VND ₫</option><option value="THB">泰銖 THB ฿</option>
+      <option value="USD">美元 USD $</option><option value="EUR">歐元 EUR €</option>
+      <option value="HKD">港幣 HKD</option><option value="SGD">新加坡幣 SGD</option>
+      <option value="CNY">人民幣 CNY</option><option value="TWD">台幣 TWD</option>
+      <option value="AUD">澳幣 AUD</option><option value="GBP">英鎊 GBP</option>
+    </select>
     <label for="date">日期</label>
     <input id="date" maxlength="40" placeholder="例如：2027/04/01 - 04/05">
     <button class="primary" type="submit">新增並建立行程</button>
@@ -94,11 +104,13 @@
     var name=document.getElementById("name").value.trim();
     var flag=document.getElementById("flag").value.trim()||"✈️";
     var date=document.getElementById("date").value.trim();
+    var currency=document.getElementById("currency").value;
+    if(!currency){var guess=[["日本|東京|大阪|京都|北海道|沖繩","JPY"],["韓國|首爾|釜山","KRW"],["越南|河內|胡志明|峴港","VND"],["泰國|曼谷|清邁","THB"],["美國|紐約|洛杉磯","USD"],["香港","HKD"],["新加坡","SGD"],["中國|上海|北京","CNY"],["英國|倫敦","GBP"],["澳洲|雪梨|墨爾本","AUD"],["法國|德國|義大利|西班牙|荷蘭|巴黎","EUR"],["台灣|台北","TWD"]];for(var i=0;i<guess.length;i++){if(new RegExp(guess[i][0]).test(name)){currency=guess[i][1];break}}currency=currency||"USD"}
     if(!name)return;
     var s=load();var id=slug(name);
     var taken=DEFAULTS.map(function(d){return d.id}).concat(s.custom.map(function(c){return c.id}));
     if(taken.indexOf(id)>=0)id=id+"-"+Date.now().toString(36).slice(-4);
-    s.custom.push({id:id,name:name,flag:flag,date:date,href:"./trip/?id="+encodeURIComponent(id)+"&name="+encodeURIComponent(name)+"&flag="+encodeURIComponent(flag)});
+    s.custom.push({id:id,name:name,flag:flag,date:date,currency:currency,href:"./trip/?id="+encodeURIComponent(id)+"&name="+encodeURIComponent(name)+"&flag="+encodeURIComponent(flag)+"&currency="+encodeURIComponent(currency)});
     save(s);e.target.reset();render();
     window.scrollTo({top:0,behavior:"smooth"});
   });

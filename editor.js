@@ -27,7 +27,7 @@
   let fxRate = null, fxAmount = "";
   const DEFAULT_CURRENCY = { hanoi: "VND", korea: "KRW" }[TRIP_ID] || "KRW";
   const CURRENCY_SYMBOLS = { KRW: "₩", VND: "₫", JPY: "¥", TWD: "NT$", USD: "US$", THB: "฿", EUR: "€", HKD: "HK$", SGD: "S$", CNY: "¥", GBP: "£", AUD: "A$" };
-  const tripCurrency = () => String(state?.currency || window.TRIP_CURRENCY || DEFAULT_CURRENCY).toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3) || DEFAULT_CURRENCY;
+  const tripCurrency = () => String(state?.currency || new URLSearchParams(location.search).get("currency") || window.TRIP_CURRENCY || DEFAULT_CURRENCY).toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3) || DEFAULT_CURRENCY;
   let fxCurrencyUsed = "";
 
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -40,7 +40,7 @@
       const seed = JSON.parse(JSON.stringify(window.TRIP_SEED));
       seed.days ||= []; seed.places ||= { attractions: [], entertainment: [], food: [] };
       seed.places.attractions ||= []; seed.places.entertainment ||= []; seed.places.food ||= [];
-      seed.flights ||= []; seed.tagOptions ||= {}; seed.weatherLocation ||= DEFAULT_WEATHER; seed.currency ||= window.TRIP_CURRENCY || DEFAULT_CURRENCY; seed.seedVersion = window.TRIP_SEED_VERSION || seed.seedVersion || 1;
+      seed.flights ||= []; seed.tagOptions ||= {}; seed.weatherLocation ||= DEFAULT_WEATHER; seed.currency = new URLSearchParams(location.search).get("currency") || seed.currency || window.TRIP_CURRENCY || DEFAULT_CURRENCY; seed.seedVersion = window.TRIP_SEED_VERSION || seed.seedVersion || 1;
       return seed;
     }
     const dayNodes = [...document.querySelectorAll("#sec-itinerary > div.bg-white")];
@@ -314,7 +314,7 @@
         const amount = decimalAmount ? Number(cleanRaw.replace(",", ".")) : Number(cleanRaw.replace(/[,.]/g, ""));
         if (!Number.isFinite(amount) || amount <= 0) continue;
         const multiplier = unit === "k" || unit === "千" ? 1e3 : unit === "萬" ? 1e4 : ["m", "million", "tr", "triệu"].includes(unit) ? 1e6 : 1;
-        totals[currency] = (totals[currency] || 0) + amount * multiplier;
+        if (!(currency in totals)) totals[currency] = amount * multiplier; // 每項只計第一個價格，備選/尺寸不重複加總
       }
     }
     return totals;
@@ -325,6 +325,7 @@
     const hit = all.find(p => p.name && title.includes(p.name)) || all.find(p => p.name && p.name.length >= 3 && title.includes(p.name.slice(0, Math.min(6, p.name.length))));
     return hit ? estimatedCostsFromNote(hit.description) : {};
   }
+  const padDate = v => String(v || "").replace(/(\d{1,2})\/(\d{1,2})/g, (m, a, b) => a.padStart(2, "0") + "/" + b.padStart(2, "0"));
   function renderPage() {
     if (!state) return;
     const savedPageScroll = window.scrollY;
@@ -339,7 +340,7 @@
       const monthNames = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
       const daysCount = state.days.length;
       date.textContent = matches.length >= 2
-        ? monthNames[Number(matches[0][1]) - 1] + " " + matches[0][2] + " — " + monthNames[Number(matches[1][1]) - 1] + " " + matches[1][2] + (daysCount ? "　·　" + daysCount + " DAYS" : "")
+        ? monthNames[Number(matches[0][1]) - 1] + " " + matches[0][2].padStart(2, "0") + " — " + monthNames[Number(matches[1][1]) - 1] + " " + matches[1][2].padStart(2, "0") + (daysCount ? "　·　" + daysCount + " DAYS" : "")
         : (tripHeaderDateRange() + (daysCount ? "　·　" + daysCount + " DAYS" : ""));
     }
     refreshTripWeather();
@@ -362,7 +363,7 @@
       state.days.forEach((day, index) => {
         const dateMatch = String(day.date || "").match(/(\d{1,2})\/(\d{1,2})\s*[（(]?\s*([一二三四五六日天])?/);
         const weekday = { 一: "MON", 二: "TUE", 三: "WED", 四: "THU", 五: "FRI", 六: "SAT", 日: "SUN", 天: "SUN" }[dateMatch?.[3]] || "DAY";
-        const dateNumber = dateMatch?.[2] || String(index + 1);
+        const dateNumber = (dateMatch?.[2] || String(index + 1)).padStart(2, "0");
         const button = el("button", "trip-day-choice" + (index === activeDayIndex ? " active" : ""));
         button.type = "button";
         button.setAttribute("aria-label", "前往第 " + (index + 1) + " 天：" + (day.date || "日期待填"));
@@ -399,7 +400,7 @@
       }
       overview.replaceChildren();
       const overviewCopy = el("div");
-      overviewCopy.append(el("span", "trip-day-full-date", (selectedDay?.date || "日期待填") + "　·　DAY " + (activeDayIndex + 1)), el("h3", "trip-day-title", selectedDay?.destination || "每日行程"));
+      overviewCopy.append(el("span", "trip-day-full-date", padDate(selectedDay?.date || "日期待填") + "　·　DAY " + (activeDayIndex + 1)), el("h3", "trip-day-title", selectedDay?.destination || "每日行程"));
       if (state.weatherLocation) {
         const credit = el("a", "weather-credit", state.weatherLocation + " · 正在讀取當日天氣 · By Open-Meteo");
         credit.id = "trip-weather-credit";
@@ -415,10 +416,8 @@
         for (const [cur, val] of Object.entries(costs)) costTotals[cur] = (costTotals[cur] || 0) + val;
       }
       const costEntries = Object.entries(costTotals).filter(([, v]) => v > 0);
-      if (costEntries.length) {
-        const label = costEntries.map(([cur, val]) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Math.round(val)) + " " + cur).join(" + ");
-        dayBadges.append(el("span", "trip-day-expense", "預估花費：" + label));
-      }
+      const label = costEntries.length ? costEntries.map(([cur, val]) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Math.round(val)) + " " + cur).join(" + ") : "待填";
+      dayBadges.append(el("span", "trip-day-expense", "預估花費：" + label));
       overview.append(overviewCopy, dayBadges);
       if (weatherCache.location === String(state.weatherLocation || "").trim() && weatherCache.data) renderDayWeather(weatherCache.location, weatherCache.data);
 
@@ -427,7 +426,7 @@
         const card = el("article", "trip-day bg-white rounded-xl shadow-sm border border-slate-100 mb-4 overflow-hidden");
         card.dataset.dayIndex = String(activeDayIndex);
         const head = el("div", "trip-day-heading");
-        head.append(el("span", "", "DAY " + (activeDayIndex + 1) + " · " + (selectedDay.date || "日期待填")), el("span", "trip-day-destination", selectedDay.destination || ""));
+        head.append(el("span", "", "DAY " + (activeDayIndex + 1) + " · " + padDate(selectedDay.date || "日期待填")), el("span", "trip-day-destination", selectedDay.destination || ""));
         const body = el("div", "trip-day-timeline");
         items.forEach(item => {
           const row = el("div", "trip-entry");
