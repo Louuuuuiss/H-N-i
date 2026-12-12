@@ -37,3 +37,7 @@
 
 - 每個國家行程有自己的 `currency` 欄位（河內 VND、韓國 KRW、新國家預設 KRW），登入編輯 → 基本資料 → 貨幣代碼可改（KRW/VND/JPY/THB/USD/TWD/EUR/HKD/SGD/CNY 等），儲存後該國匯率列自動換幣別換算台幣。
 - 預估花費支援多幣別自動辨識（₩/韓元、VND/700K、NT$、¥、฿、US$），依行程項目或店家卡片價格加總。
+
+## 注意（2026-12-12）
+- 從 trip/ 公版複製新國家頁時，必須移除模板的 URL id 覆寫 script（window.TRIP_ID=id），否則所有頁面共用 trip 資料互相覆蓋（曾導致沖繩/馬尼拉載入宮古島資料）。
+- 系統：hanoi/korea/miyako/okinawa/manila 預設卡片；沖繩933地點、宮古島898、馬尼拉682，Sheet 在各自 workspace 目錄 sheet_id.txt。
