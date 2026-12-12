@@ -35,7 +35,7 @@
       const seed = JSON.parse(JSON.stringify(window.TRIP_SEED));
       seed.days ||= []; seed.places ||= { attractions: [], entertainment: [], food: [] };
       seed.places.attractions ||= []; seed.places.entertainment ||= []; seed.places.food ||= [];
-      seed.flights ||= []; seed.tagOptions ||= {}; seed.weatherLocation ||= DEFAULT_WEATHER;
+      seed.flights ||= []; seed.tagOptions ||= {}; seed.weatherLocation ||= DEFAULT_WEATHER; seed.seedVersion = window.TRIP_SEED_VERSION || seed.seedVersion || 1;
       return seed;
     }
     const dayNodes = [...document.querySelectorAll("#sec-itinerary > div.bg-white")];
@@ -1265,7 +1265,32 @@
     state = captureInitial();
     renderPage(); // 無遠端資料（新國家/舊版Worker）也用種子資料套用現代排版
     document.body.style.visibility = "visible"; // 現代排版就緒後才顯示，避免紅色舊模板閃現
-    try { const result = await api("/api/content", { headers: token ? { Authorization: `Bearer ${token}` } : {} }); if (result.content && (TRIP_ID === "hanoi" || result.trip === TRIP_ID)) { const seedPlaces = state.places; state = result.content; state.places ||= { attractions: [], entertainment: [], food: [] }; const seedTotal = ["attractions","entertainment","food"].reduce((n,k)=>n+(seedPlaces?.[k]?.length||0),0); const remoteTotal = ["attractions","entertainment","food"].reduce((n,k)=>n+(state.places[k]?.length||0),0); if (remoteTotal < seedTotal / 2) for (const key of ["attractions","entertainment","food"]) { const have = new Set((state.places[key]||[]).map(p=>p.name)); for (const p of (seedPlaces?.[key]||[])) if (!have.has(p.name)) state.places[key].push(p); } state.tagOptions ||= {}; state.flights ||= []; state.weatherLocation ||= DEFAULT_WEATHER; renderPage(); } }
+    try { const result = await api("/api/content", { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+      if (result.content && (TRIP_ID === "hanoi" || result.trip === TRIP_ID)) {
+        const seedState = state; const seedPlaces = seedState.places;
+        state = result.content; // 保留使用者 days/flights/title
+        state.places ||= { attractions: [], entertainment: [], food: [] };
+        const keys = ["attractions","entertainment","food"];
+        const seedTotal = keys.reduce((n,k)=>n+(seedPlaces?.[k]?.length||0),0);
+        const remoteTotal = keys.reduce((n,k)=>n+(state.places[k]?.length||0),0);
+        if ((seedState.seedVersion || 1) > (state.seedVersion || 1)) {
+          // seed 版本較新：以 url（其次店名）對照，覆寫簡化後的 name/category/description 並補齊
+          for (const key of keys) {
+            state.places[key] ||= [];
+            const byUrl = new Map(state.places[key].filter(p=>p.url).map(p=>[p.url,p]));
+            const byName = new Map(state.places[key].map(p=>[p.name,p]));
+            for (const sp of (seedPlaces?.[key]||[])) {
+              const hit = (sp.url && byUrl.get(sp.url)) || byName.get(sp.name);
+              if (hit) Object.assign(hit, { name: sp.name, category: sp.category, description: sp.description, url: sp.url || hit.url, latitude: sp.latitude ?? hit.latitude, longitude: sp.longitude ?? hit.longitude });
+              else state.places[key].push({ ...sp });
+            }
+          }
+          state.seedVersion = seedState.seedVersion;
+        } else if (remoteTotal < seedTotal / 2) {
+          for (const key of keys) { const have = new Set((state.places[key]||[]).map(p=>p.name)); for (const p of (seedPlaces?.[key]||[])) if (!have.has(p.name)) state.places[key].push(p); }
+        }
+        state.tagOptions ||= {}; state.flights ||= []; state.weatherLocation ||= DEFAULT_WEATHER; renderPage();
+      } }
     catch (error) { console.warn("旅程資料尚未從 Cloudflare 載入：", error.message); }
     if (token) { try { await api("/api/content"); } catch { token = ""; sessionStorage.removeItem(TOKEN_KEY); } }
     await syncSharedFavorites(true);
