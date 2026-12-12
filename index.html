@@ -125,10 +125,27 @@
   });
   document.getElementById("login-btn").addEventListener("click",function(){
     if(token()){fetch(API+"/api/logout",{method:"POST",headers:{Authorization:"Bearer "+token()},body:"{}"}).catch(function(){});sessionStorage.removeItem("trip-home-token");render();return}
-    var pw=prompt("請輸入管理密碼：");if(pw===null)return;
-    fetch(API+"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pw})})
-    .then(function(r){return r.json()}).then(function(d){if(!d.token)throw new Error(d.error||"登入失敗");sessionStorage.setItem("trip-home-token",d.token);render()})
-    .catch(function(e){alert(e.message)});
+    var ov=document.createElement("div");
+    ov.style.cssText="position:fixed;inset:0;z-index:1000;background:rgba(28,56,57,.42);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:18px";
+    ov.innerHTML='<div style="width:min(100%,440px);background:#fff;border-radius:16px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.25)">'
+      +'<h2 style="font-size:20px;font-weight:800;margin:0 0 8px">管理者登入</h2>'
+      +'<p style="font-size:14px;color:#64748b;margin:0 0 16px">輸入密碼進入行程編輯模式。</p>'
+      +'<form id="login-form"><label style="display:block;font-size:12px;font-weight:700;color:#475569">密碼'
+      +'<input name="password" type="password" autocomplete="current-password" required style="width:100%;margin-top:4px;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px"></label>'
+      +'<p id="login-error" style="font-size:14px;margin:8px 0 0;color:#b91c1c"></p>'
+      +'<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px">'
+      +'<button type="button" data-close style="border:1px solid #cbd5e1;border-radius:11px;background:#fff;color:#334155;padding:9px 13px;font-size:13px;font-weight:750;cursor:pointer">取消</button>'
+      +'<button style="border:1px solid #198e8b;border-radius:11px;background:#198e8b;color:#fff;padding:9px 13px;font-size:13px;font-weight:750;cursor:pointer">登入</button>'
+      +'</div></form></div>';
+    document.body.appendChild(ov);
+    ov.querySelector("[data-close]").addEventListener("click",function(){ov.remove()});
+    ov.querySelector("#login-form").addEventListener("submit",function(e){
+      e.preventDefault();
+      fetch(API+"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:new FormData(e.target).get("password")})})
+      .then(function(r){return r.json()}).then(function(d){if(!d.token)throw new Error(d.error||"登入失敗");sessionStorage.setItem("trip-home-token",d.token);ov.remove();render()})
+      .catch(function(err){ov.querySelector("#login-error").textContent=err.message});
+    });
+    ov.querySelector("input").focus();
   });
   document.getElementById("refresh").addEventListener("click",function(){var u=new URL(location.href);u.searchParams.set("r",Date.now());location.replace(u.toString())});
   render();
