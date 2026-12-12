@@ -68,7 +68,7 @@
     {id:"hanoi",name:"越南河內",flag:"🇻🇳",date:"11/12 (四) - 11/15 (日)",href:"./hanoi/",preset:true},
     {id:"korea",name:"韓國首爾",flag:"🇰🇷",date:"2027/01/07 (四) - 01/12 (二) · 6天",href:"./korea/",preset:true}
   ];
-  function load(){try{var v=JSON.parse(localStorage.getItem(KEY)||"{}");return{custom:Array.isArray(v.custom)?v.custom:[],hidden:Array.isArray(v.hidden)?v.hidden:[]}}catch(e){return{custom:[],hidden:[]}}}
+  function load(){try{var v=JSON.parse(localStorage.getItem(KEY)||"{}");return{custom:Array.isArray(v.custom)?v.custom:[],hidden:Array.isArray(v.hidden)?v.hidden:[],edits:v.edits||{}}}catch(e){return{custom:[],hidden:[],edits:{}}}}
   function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
   function slug(name){
     var s=name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
@@ -79,7 +79,7 @@
   function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   var API="https://hanoi-trip-editor-api.weiding741-0f0.workers.dev";function token(){return sessionStorage.getItem("trip-home-token")||""}function render(){document.getElementById("login-btn").textContent=token()?"登出":"登入編輯";document.getElementById("add-form").style.display=token()?"":"none";
     var s=load();
-    var list=DEFAULTS.filter(function(d){return s.hidden.indexOf(d.id)<0}).concat(s.custom);
+    var list=DEFAULTS.filter(function(d){return s.hidden.indexOf(d.id)<0}).map(function(d){return Object.assign({},d,(s.edits||{})[d.id]||{})}).concat(s.custom);
     var box=document.getElementById("cards");
     if(!list.length){box.innerHTML='<div class="empty">目前沒有國家行程，請在下方新增，或還原預設。</div>';return}
     box.innerHTML=list.map(function(c){
@@ -87,7 +87,7 @@
       return '<div class="card"><a href="'+esc(c.href)+'">'
         +'<span class="flag">'+esc((!c.flag||c.flag==="✈️")?guessFlag(c.name):c.flag)+'</span><span><span class="name">'+esc(c.name)+'</span>'
         +(c.date?'<div class="date">'+esc(c.date)+'</div>':'')+'</span><span class="go">›</span></a>'
-        +(token()?'<button type="button" class="del" data-del="'+esc(c.id)+'" aria-label="刪除 '+esc(c.name)+'">刪除</button>':'')+'</div>';
+        +(token()?'<button type="button" class="del" data-edit="'+esc(c.id)+'">編輯</button><button type="button" class="del" data-del="'+esc(c.id)+'" aria-label="刪除 '+esc(c.name)+'">刪除</button>':'')+'</div>';
     }).join("");
     box.querySelectorAll("[data-del]").forEach(function(btn){
       btn.addEventListener("click",function(){
@@ -102,6 +102,42 @@
           else st.custom=st.custom.filter(function(c){return c.id!==id});
           save(st);render();alert("已刪除「"+(item?item.name:id)+"」及儲存行程。");
         }).catch(function(e){alert(e.message)});
+      });
+    });
+    box.querySelectorAll("[data-edit]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        var id=btn.getAttribute("data-edit");
+        var item=list.filter(function(c){return c.id===id})[0];if(!item)return;
+        var ov=document.createElement("div");
+        ov.style.cssText="position:fixed;inset:0;z-index:1000;background:rgba(28,56,57,.42);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:18px";
+        var inp="width:100%;margin-top:4px;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px";
+        var lab="display:block;font-size:12px;font-weight:700;color:#475569;margin-top:10px";
+        ov.innerHTML='<div style="width:min(100%,440px);background:#fff;border-radius:16px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.25)">'
+          +'<h2 style="font-size:20px;font-weight:800;margin:0 0 8px">編輯國家資訊</h2>'
+          +'<form id="edit-form">'
+          +'<label style="'+lab+'">旗幟<input name="flag" maxlength="8" placeholder="例如：🇯🇵" style="'+inp+'"></label>'
+          +'<label style="'+lab+'">國家／城市名 *<input name="name" required maxlength="30" style="'+inp+'"></label>'
+          +'<label style="'+lab+'">日期<input name="date" maxlength="40" placeholder="例如：2027/04/01 - 04/05" style="'+inp+'"></label>'
+          +'<label style="'+lab+'">貨幣代碼<input name="currency" maxlength="3" placeholder="例如 JPY" style="'+inp+'"></label>'
+          +'<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px">'
+          +'<button type="button" data-close style="border:1px solid #cbd5e1;border-radius:11px;background:#fff;color:#334155;padding:9px 13px;font-size:13px;font-weight:750;cursor:pointer">取消</button>'
+          +'<button style="border:1px solid #198e8b;border-radius:11px;background:#198e8b;color:#fff;padding:9px 13px;font-size:13px;font-weight:750;cursor:pointer">儲存</button>'
+          +'</div></form></div>';
+        document.body.appendChild(ov);
+        var f=ov.querySelector("#edit-form");
+        f.flag.value=item.flag||"";f.name.value=item.name||"";f.date.value=item.date||"";f.currency.value=item.currency||"";
+        ov.querySelector("[data-close]").addEventListener("click",function(){ov.remove()});
+        f.addEventListener("submit",function(e){
+          e.preventDefault();
+          var name=f.name.value.trim();if(!name)return;
+          var flag=f.flag.value.trim()||guessFlag(name);
+          var date=f.date.value.trim();
+          var currency=f.currency.value.trim().toUpperCase();
+          var st=load();st.edits=st.edits||{};
+          if(DEFAULTS.some(function(d){return d.id===id})){st.edits[id]={name:name,flag:flag,date:date,currency:currency}}
+          else{st.custom=st.custom.map(function(c){if(c.id!==id)return c;var href="./trip/?id="+encodeURIComponent(id)+"&name="+encodeURIComponent(name)+"&flag="+encodeURIComponent(flag)+(currency?"&currency="+encodeURIComponent(currency):"");return Object.assign({},c,{name:name,flag:flag,date:date,currency:currency,href:href})})}
+          save(st);ov.remove();render();
+        });
       });
     });
   }
