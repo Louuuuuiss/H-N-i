@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
-<head>
+<head><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f4f8f7">
@@ -188,7 +188,7 @@
   });
   document.getElementById("refresh").addEventListener("click",function(){var u=new URL(location.href);u.searchParams.set("r",Date.now());location.replace(u.toString())});
   render();
-  window.addEventListener("pageshow",function(){render()});
+  window.addEventListener("pageshow",function(e){if(e.persisted){location.reload();return}render()});
 })();
 </script>
 </body>
