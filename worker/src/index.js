@@ -9,7 +9,7 @@ function json(data, status = 200, origin = "") {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
     "Access-Control-Allow-Origin": origin === ORIGIN ? ORIGIN : "null",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Vary": "Origin"
   }});
@@ -80,7 +80,7 @@ export default {
     if (origin && origin !== ORIGIN) return json({ error: "來源不允許。" }, 403, origin);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
       "Access-Control-Allow-Origin": ORIGIN,
-      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, Authorization",
       "Access-Control-Max-Age": "86400",
       "Vary": "Origin"
@@ -123,6 +123,15 @@ export default {
         if (!body || !validContent(body.content)) return json({ error: "資料格式不正確，請檢查後再儲存。" }, 400, origin);
         await env.DB.prepare("INSERT INTO trip_content(section, content, updated_at) VALUES(?, ?, datetime('now')) ON CONFLICT(section) DO UPDATE SET content = excluded.content, updated_at = excluded.updated_at").bind(contentSection(trip), JSON.stringify(body.content)).run();
         return json({ saved: true, trip }, 200, origin);
+      }
+
+      if (url.pathname === "/api/content" && request.method === "DELETE") {
+        const trip = tripOf(url);
+        if (!trip) return json({ error: "行程代碼格式不正確。" }, 400, origin);
+        if (!await authorized(request, env)) return json({ error: "登入已逾期，請重新登入。" }, 401, origin);
+        await env.DB.prepare("DELETE FROM trip_content WHERE section = ?").bind(contentSection(trip)).run();
+        if (trip !== "hanoi") await env.DB.prepare("DELETE FROM shared_favorites WHERE place_id LIKE ?").bind(trip + ":%").run();
+        return json({ deleted: true, trip }, 200, origin);
       }
 
       if (url.pathname === "/api/favorites" && request.method === "GET") {

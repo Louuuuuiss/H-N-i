@@ -58,7 +58,7 @@
     <input id="date" maxlength="40" placeholder="例如：2027/04/01 - 04/05">
     <button class="primary" type="submit">新增並建立行程</button>
     <button class="ghost" type="button" id="restore">還原預設國家（河內／韓國）</button>
-    <p class="hint">每個國家的行程、收藏與編輯內容各自獨立儲存，不會互相覆蓋。刪除卡片只會從首頁移除入口，不會刪除該國已儲存的行程資料；預設國家刪除後可用「還原預設」加回。</p>
+    <p class="hint">每個國家的行程、收藏與編輯內容各自獨立儲存，不會互相覆蓋。刪除卡片會一併刪除該國已儲存的行程資料（需管理密碼，無法復原）；預設國家刪除後可用「還原預設」加回入口，但資料不會回復。</p>
   </form>
 </main>
 <script>
@@ -93,11 +93,21 @@
       btn.addEventListener("click",function(){
         var id=btn.getAttribute("data-del");
         var item=list.filter(function(c){return c.id===id})[0];
-        if(!confirm("確定要從首頁刪除「"+(item?item.name:id)+"」嗎？\n已儲存的行程資料不會被刪除。"))return;
-        var st=load();
-        if(DEFAULTS.some(function(d){return d.id===id})){if(st.hidden.indexOf(id)<0)st.hidden.push(id)}
-        else st.custom=st.custom.filter(function(c){return c.id!==id});
-        save(st);render();
+        if(!confirm("確定刪除「"+(item?item.name:id)+"」嗎？\n已儲存的行程資料也會一併刪除，無法復原。"))return;
+        var pw=prompt("請輸入管理密碼以刪除已儲存行程：");
+        if(pw===null)return;
+        var API="https://hanoi-trip-editor-api.weiding741-0f0.workers.dev";
+        fetch(API+"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pw})})
+        .then(function(r){return r.json()}).then(function(d){
+          if(!d.token)throw new Error(d.error||"登入失敗");
+          return fetch(API+"/api/content?trip="+encodeURIComponent(id),{method:"DELETE",headers:{Authorization:"Bearer "+d.token}});
+        }).then(function(r){return r.json()}).then(function(d){
+          if(!d.deleted)throw new Error(d.error||"刪除失敗");
+          var st=load();
+          if(DEFAULTS.some(function(x){return x.id===id})){if(st.hidden.indexOf(id)<0)st.hidden.push(id)}
+          else st.custom=st.custom.filter(function(c){return c.id!==id});
+          save(st);render();alert("已刪除「"+(item?item.name:id)+"」及儲存行程。");
+        }).catch(function(e){alert(e.message)});
       });
     });
   }
