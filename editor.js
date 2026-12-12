@@ -286,25 +286,40 @@
     if (header && headerRow && box.parentElement !== header) headerRow.insertAdjacentElement("afterend", box);
   }
 
-  function estimatedCostFromNote(note) {
+  const CURRENCY_PATTERNS = [
+    ["KRW", /(?:₩|krw|韓元|韓幣|원)\s*(\d[\d.,]*)\s*(萬|千|k)?|(\d[\d.,]*)\s*(萬|千|k)?\s*(?:₩|krw|韓元|韓幣|원)/gi],
+    ["VND", /(?:vnd|₫)\s*(\d[\d.,]*)\s*(k|m|million|triệu|tr)?|(\d[\d.,]*)\s*(k|m|million|triệu|tr|vnd|₫|đ)(?![a-z])/gi],
+    ["TWD", /(?:nt\$|twd|台幣|新台幣)\s*(\d[\d.,]*)|(\d[\d.,]*)\s*(?:nt\$|twd|台幣|新台幣|元)/gi],
+    ["JPY", /(?:¥|jpy|日圓|日幣)\s*(\d[\d.,]*)\s*(萬|千)?|(\d[\d.,]*)\s*(萬|千)?\s*(?:¥|jpy|日圓|日幣)/gi],
+    ["THB", /(?:฿|thb|泰銖)\s*(\d[\d.,]*)|(\d[\d.,]*)\s*(?:฿|thb|泰銖)/gi],
+    ["USD", /(?:us\$|usd|美元)\s*(\d[\d.,]*)|(\d[\d.,]*)\s*(?:us\$|usd|美元)/gi],
+  ];
+  function estimatedCostsFromNote(note) {
     const text = String(note || "");
-    const pattern = /(vnd\s*)?(\d[\d,]*(?:\.\d+)?)\s*(k|m|million|triệu|tr|vnd|₫|đ)?(?![a-z])/gi;
-    let total = 0;
-    for (const match of text.matchAll(pattern)) {
-      const hasCurrencyPrefix = Boolean(match[1]);
-      const raw = match[2];
-      const unit = String(match[3] || "").toLowerCase();
-      if (!unit && !hasCurrencyPrefix) continue;
-      const scaleUnit = ["k", "m", "million", "tr", "triệu"].includes(unit);
-      const decimalAmount = scaleUnit && /[,.]/.test(raw) && /[,.]\d{1,2}$/.test(raw);
-      const amount = decimalAmount ? Number(raw.replace(",", ".")) : Number(raw.replace(/[,.]/g, ""));
-      if (!Number.isFinite(amount)) continue;
-      const multiplier = unit === "k" ? 1e3 : ["m", "million", "tr", "triệu"].includes(unit) ? 1e6 : 1;
-      total += amount * multiplier;
+    const totals = {};
+    for (const [currency, pattern] of CURRENCY_PATTERNS) {
+      for (const match of text.matchAll(pattern)) {
+        const raw = match[1] || match[3];
+        const unit = String(match[2] || match[4] || "").toLowerCase();
+        if (!raw) continue;
+        const scaleUnit = ["k", "m", "million", "tr", "triệu"].includes(unit);
+        const cleanRaw = raw.replace(/[.,]+$/, "");
+        const thousandGrouped = /^\d{1,3}([.,]\d{3})+$/.test(cleanRaw);
+        const decimalAmount = scaleUnit && !thousandGrouped && /[,.]/.test(cleanRaw) && /[,.]\d{1,2}$/.test(cleanRaw);
+        const amount = decimalAmount ? Number(cleanRaw.replace(",", ".")) : Number(cleanRaw.replace(/[,.]/g, ""));
+        if (!Number.isFinite(amount) || amount <= 0) continue;
+        const multiplier = unit === "k" || unit === "千" ? 1e3 : unit === "萬" ? 1e4 : ["m", "million", "tr", "triệu"].includes(unit) ? 1e6 : 1;
+        totals[currency] = (totals[currency] || 0) + amount * multiplier;
+      }
     }
-    return total;
+    return totals;
   }
-
+  function placePriceForItem(item) {
+    const title = String(item.title || "");
+    const all = [...(state.places?.attractions || []), ...(state.places?.entertainment || []), ...(state.places?.food || [])];
+    const hit = all.find(p => p.name && title.includes(p.name)) || all.find(p => p.name && p.name.length >= 3 && title.includes(p.name.slice(0, Math.min(6, p.name.length))));
+    return hit ? estimatedCostsFromNote(hit.description) : {};
+  }
   function renderPage() {
     if (!state) return;
     const savedPageScroll = window.scrollY;
@@ -375,10 +390,16 @@
       }
       const dayBadges = el("div", "trip-day-badges");
       dayBadges.append(el("span", "trip-day-count", items.length + " 個行程"));
-      const estimatedCost = items.reduce((sum, item) => sum + estimatedCostFromNote(item.description), 0);
-      if (estimatedCost > 0) {
-        const formattedCost = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).format(Math.round(estimatedCost));
-        dayBadges.append(el("span", "trip-day-expense", "預估花費：" + formattedCost + " VND"));
+      const costTotals = {};
+      for (const item of items) {
+        let costs = estimatedCostsFromNote(item.description);
+        if (!Object.keys(costs).length) costs = placePriceForItem(item);
+        for (const [cur, val] of Object.entries(costs)) costTotals[cur] = (costTotals[cur] || 0) + val;
+      }
+      const costEntries = Object.entries(costTotals).filter(([, v]) => v > 0);
+      if (costEntries.length) {
+        const label = costEntries.map(([cur, val]) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Math.round(val)) + " " + cur).join(" + ");
+        dayBadges.append(el("span", "trip-day-expense", "預估花費：" + label));
       }
       overview.append(overviewCopy, dayBadges);
       if (weatherCache.location === String(state.weatherLocation || "").trim() && weatherCache.data) renderDayWeather(weatherCache.location, weatherCache.data);
