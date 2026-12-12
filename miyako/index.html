@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f4f8f7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="旅遊行程">
+    <meta name="application-name" content="旅遊行程">
+    <link rel="manifest" href="../manifest.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="../app-icon-180.png">
+    <link rel="icon" href="../app-icon.svg" type="image/svg+xml">
+    <title>宮古島之旅 Miyako Trip 🇯🇵</title>
+
+    <!-- Tailwind CSS CDN -->
+    <!-- Tailwind CSS (compiled and inlined) -->
+<style>
+*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.bottom-0{bottom:0}.left-0{left:0}.right-0{right:0}.top-0{top:0}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.mt-0{margin-top:0}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-2{margin-top:.5rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-9{height:2.25rem}.w-9{width:2.25rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.resize{resize:both}.grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.gap-x-3{-moz-column-gap:.75rem;column-gap:.75rem}.gap-y-2{row-gap:.5rem}.space-x-2>:not([hidden])~:not([hidden]){--tw-space-x-reverse:0;margin-right:calc(.5rem*var(--tw-space-x-reverse));margin-left:calc(.5rem*(1 - var(--tw-space-x-reverse)))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.rounded{border-radius:.25rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249/var(--tw-border-opacity,1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.bg-blue-100{--tw-bg-opacity:1;background-color:rgb(219 234 254/var(--tw-bg-opacity,1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.bg-pink-100{--tw-bg-opacity:1;background-color:rgb(252 231 243/var(--tw-bg-opacity,1))}.bg-purple-100{--tw-bg-opacity:1;background-color:rgb(243 232 255/var(--tw-bg-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85/var(--tw-bg-opacity,1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.p-3{padding:.75rem}.p-4{padding:1rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.pb-1{padding-bottom:.25rem}.pb-2{padding-bottom:.5rem}.pr-2{padding-right:.5rem}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.leading-none{line-height:1}.leading-tight{line-height:1.25}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235/var(--tw-text-opacity,1))}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216/var(--tw-text-opacity,1))}.text-blue-800{--tw-text-opacity:1;color:rgb(30 64 175/var(--tw-text-opacity,1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105/var(--tw-text-opacity,1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202/var(--tw-text-opacity,1))}.text-pink-800{--tw-text-opacity:1;color:rgb(157 23 77/var(--tw-text-opacity,1))}.text-purple-600{--tw-text-opacity:1;color:rgb(147 51 234/var(--tw-text-opacity,1))}.text-purple-800{--tw-text-opacity:1;color:rgb(107 33 168/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-lg{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-md,.shadow-sm{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.drop-shadow{--tw-drop-shadow:drop-shadow(0 1px 2px rgba(0,0,0,.1)) drop-shadow(0 1px 1px rgba(0,0,0,.06))}.drop-shadow,.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.hover\:brightness-95:hover{--tw-brightness:brightness(.95);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}
+</style>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        .map-filter-btn { border:1px solid #e2e8f0; border-radius:999px; padding:5px 10px; background:#fff; color:#475569; cursor:pointer; transition:background .15s,color .15s; }
+        .map-filter-btn.active { background:#0f766e; color:#fff; border-color:#0f766e; }
+        .map-filter-btn:focus-visible { outline:2px solid #0f766e; outline-offset:2px; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f8fafc;
+            padding-bottom: 70px;
+        }
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* ===== 互動式地圖（不依賴 Tailwind，即使 Tailwind CDN 被擋也能正常排版） ===== */
+        .tab-content.hidden, #map-popup.hidden, #map-warning.hidden { display: none; }
+        #travel-map {
+            position: relative; width: 100%; height: 56vh; min-height: 360px;
+            border-radius: 0.75rem; overflow: hidden; z-index: 1;
+            background-color: #e5e7eb;
+            background-image: linear-gradient(#d1d5db 1px, transparent 1px), linear-gradient(90deg, #d1d5db 1px, transparent 1px);
+            background-size: 32px 32px;
+            touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
+        }
+        #travel-map.dragging { cursor: grabbing; }
+        #map-tiles, #map-markers { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; }
+        #map-tiles { z-index: 1; }
+        #map-markers { z-index: 5; pointer-events: none; }
+        #map-tiles img {
+            position: absolute; width: 256px; height: 256px; max-width: none;
+            opacity: 0; transition: opacity .15s ease-out; user-select: none; -webkit-user-drag: none;
+        }
+        #map-tiles img.loaded { opacity: 1; }
+        #map-controls { position: absolute; top: 12px; right: 12px; z-index: 20; display: flex; flex-direction: column; gap: 4px; }
+        #map-popup { position: absolute; left: 0; top: 0; right: auto; bottom: auto; width: min(220px, calc(100% - 24px)); z-index: 30; overflow: visible; }
+        #map-popup::before { content: ""; position: absolute; left: -7px; top: 16px; border-top: 7px solid transparent; border-bottom: 7px solid transparent; border-right: 7px solid #fff; }
+        #map-popup[data-side="left"]::before { left: auto; right: -7px; border-right: 0; border-left: 7px solid #fff; }
+        #map-warning {
+            position: absolute; top: 12px; left: 12px; right: 56px; z-index: 25;
+            background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; border-radius: 0.5rem;
+            padding: 8px 10px; font-size: 11px; line-height: 1.5;
+        }
+        #map-warning button { margin-top: 4px; background: #92400e; color: #fff; border-radius: 6px; padding: 2px 8px; font-weight: 600; }
+        .map-pin {
+            position: absolute; width: 34px; height: 34px; padding: 0; border: 0; background: transparent;
+            display: block; cursor: pointer; pointer-events: auto; filter: drop-shadow(0 2px 2px #0005);
+            /* 圖釘尖端 = 座標點：旋轉後的方形尖端在中心下方約 24px */
+            transform: translate(-50%, calc(-50% - 24px));
+        }
+        .map-pin span {
+            display: flex; align-items: center; justify-content: center; width: 34px; height: 34px;
+            border: 2px solid white; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+            color: white; font-size: 16px; box-sizing: border-box;
+        }
+        .map-pin span b { transform: rotate(45deg); font-weight: normal; line-height: 1; }
+        .map-pin.active { z-index: 10; }
+        .map-pin.active span { box-shadow: 0 0 0 3px #facc15; }
+    </style>
+<style id="modern-only">html{background:#f4f8f7}body{visibility:hidden}</style><noscript><style>body{visibility:visible}</style></noscript></head>
+<body class="text-slate-800" data-active-tab="sec-itinerary">
+    <header class="sticky top-0 z-40 shadow-md">
+        <div class="px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <span class="text-2xl">✈️</span>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight">旅遊行程</h1>
+                    <p class="text-xs">日期待填</p>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main class="p-4 max-w-md mx-auto">
+        <section id="sec-itinerary" class="tab-content">
+            <h2 class="text-xl font-bold mb-3 text-slate-800 flex items-center gap-2"><i class="fa-solid fa-calendar-days"></i>每日行程規劃</h2>
+        </section>
+        <section id="sec-attractions" class="tab-content hidden">
+            <h2 class="text-xl font-bold mb-3 text-slate-800 flex items-center gap-2"><i class="fa-solid fa-map-location-dot text-blue-600"></i>景點推薦</h2>
+            <div class="place-filters flex gap-2 mb-4 overflow-x-auto hide-scrollbar pb-1"></div>
+            <div class="space-y-2.5"></div>
+        </section>
+        <section id="sec-entertainment" class="tab-content hidden">
+            <h2 class="text-xl font-bold mb-3 text-slate-800 flex items-center gap-2"><i class="fa-solid fa-martini-glass-citrus text-purple-600"></i>娛樂推薦</h2>
+            <div class="place-filters flex gap-2 mb-4 overflow-x-auto hide-scrollbar pb-1"></div>
+            <div id="entertainment-items" class="space-y-2.5"></div>
+        </section>
+        <section id="sec-food" class="tab-content hidden">
+            <h2 class="text-xl font-bold mb-3 text-slate-800 flex items-center gap-2"><i class="fa-solid fa-utensils"></i>美食推薦</h2>
+            <div class="place-filters flex gap-2 mb-4 overflow-x-auto hide-scrollbar pb-1"></div>
+            <div id="michelin-list" class="space-y-2.5"></div>
+        </section>
+        <section id="sec-map" class="tab-content hidden">
+            <h2 class="text-xl font-bold mb-3 text-slate-800 flex items-center gap-2"><i class="fa-solid fa-map text-emerald-600"></i>互動式地圖</h2>
+            <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-3 mb-3">
+                <div id="map-category-filter" class="flex flex-wrap gap-x-2 gap-y-2 text-xs text-slate-600"></div>
+            </div>
+            <p id="map-status" class="text-xs text-slate-500 mb-2">開啟地圖分頁後載入景點、娛樂與美食地點…</p>
+            <div id="travel-map" aria-label="旅遊互動式地圖">
+                <div id="map-tiles"></div>
+                <div id="map-markers"></div>
+                <div id="map-warning" class="hidden" role="alert"></div>
+                <div id="map-controls">
+                    <button id="map-zoom-in" type="button" class="bg-white shadow rounded-lg w-9 h-9 font-bold text-lg" aria-label="放大">+</button>
+                    <button id="map-zoom-out" type="button" class="bg-white shadow rounded-lg w-9 h-9 font-bold text-lg" aria-label="縮小">−</button>
+                    <button id="map-reset" type="button" class="bg-white shadow rounded-lg px-2 h-9 text-xs font-semibold">重設</button>
+                </div>
+                <div id="map-popup" class="hidden bg-white rounded-xl shadow-lg border border-slate-200 p-3"></div>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-2"><span id="map-attribution">地圖資料 © OpenStreetMap contributors</span> · 點選標記可查看地點及開啟原始地圖連結</p>
+        </section>
+    </main>
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-50">
+        <div class="max-w-md mx-auto grid grid-cols-5 py-2">
+            <button onclick="switchTab('sec-itinerary', this)" class="nav-btn active flex flex-col items-center text-slate-400"><i class="fa-solid fa-calendar-days text-lg"></i><span class="text-[10px] mt-1 font-medium">行程</span></button>
+            <button onclick="switchTab('sec-attractions', this)" class="nav-btn flex flex-col items-center text-slate-400"><i class="fa-solid fa-map-location-dot text-lg"></i><span class="text-[10px] mt-1 font-medium">景點</span></button>
+            <button onclick="switchTab('sec-entertainment', this)" class="nav-btn flex flex-col items-center text-slate-400"><i class="fa-solid fa-martini-glass-citrus text-lg"></i><span class="text-[10px] mt-1 font-medium">娛樂</span></button>
+            <button onclick="switchTab('sec-food', this)" class="nav-btn flex flex-col items-center text-slate-400"><i class="fa-solid fa-utensils text-lg"></i><span class="text-[10px] mt-1 font-medium">美食</span></button>
+            <button onclick="switchTab('sec-map', this)" class="nav-btn flex flex-col items-center text-slate-400"><i class="fa-solid fa-map text-lg"></i><span class="text-[10px] mt-1 font-medium">地圖</span></button>
+        </div>
+    </nav>
+    <script>window.TRIP_SEED = {"flag": "🇯🇵", "title": "宮古島之旅 Miyako Trip", "dateRange": "02/10 (三) - 02/13 (六)", "duration": "4天", "weatherLocation": "Miyakojima, Japan", "currency": "JPY", "days": [{"date": "02/10 (三)", "destination": "抵達宮古島 ➔ 平良市區", "items": [{"time": "13:00-15:00", "title": "抵達下地島/宮古機場", "description": "取租車、入境，開車進平良市區"}, {"time": "15:00-17:00", "title": "飯店 Check-in", "description": "放行李，市區採買"}, {"time": "18:00-21:00", "title": "平良市區晚餐", "description": "宮古牛燒肉或沖繩料理，熱門店先預約"}]}, {"date": "02/11 (四)", "destination": "伊良部島 ➔ 17END", "items": [{"time": "09:00-12:00", "title": "伊良部大橋、通池", "description": "自駕過橋，通池看海"}, {"time": "13:00-17:00", "title": "17END、下地島", "description": "看飛機起降與宮古藍"}, {"time": "18:00-21:00", "title": "市區晚餐", "description": "居酒屋/三線琴民謠"}]}, {"date": "02/12 (五)", "destination": "東平安名崎 ➔ 海灘", "items": [{"time": "09:00-12:00", "title": "東平安名崎、海中公園", "description": "燈塔與海底展望"}, {"time": "13:00-17:00", "title": "前濱海灘/新城海岸", "description": "冬季海況看天氣，浮潛穿救生衣"}, {"time": "18:00-21:00", "title": "燒肉晚餐", "description": "宮古牛，須預約"}]}, {"date": "02/13 (六)", "destination": "雪鹽博物館 ➔ 返程", "items": [{"time": "09:00-11:00", "title": "雪鹽博物館、伴手禮", "description": "買雪鹽、芒果製品"}, {"time": "11:00-13:00", "title": "還車、返程", "description": "提早到機場"}]}], "places": {"attractions": [{"name": "伊良部大橋", "category": "景點", "description": "📍伊良部島｜自駕過橋看宮古藍｜💰免費", "url": "https://www.google.com/maps/search/?api=1&query=%E4%BC%8A%E8%89%AF%E9%83%A8%E5%A4%A7%E6%A9%8B%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "17END", "category": "景點", "description": "📍下地島｜退潮拍白沙與飛機｜💰免費", "url": "https://www.google.com/maps/search/?api=1&query=17END%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "通池（通り池）", "category": "景點", "description": "📍下地島｜必看雙潭水色｜💰免費", "url": "https://www.google.com/maps/search/?api=1&query=%E9%80%9A%E6%B1%A0%EF%BC%88%E9%80%9A%E3%82%8A%E6%B1%A0%EF%BC%89%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "牧山展望台", "category": "景點", "description": "📍伊良部島｜必看三橋全景｜💰免費", "url": "https://www.google.com/maps/search/?api=1&query=%E7%89%A7%E5%B1%B1%E5%B1%95%E6%9C%9B%E5%8F%B0%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "龍宮城展望台", "category": "景點", "description": "📍來間島｜必看前濱長沙灘｜💰免費", "url": "https://www.google.com/maps/search/?api=1&query=%E9%BE%8D%E5%AE%AE%E5%9F%8E%E5%B1%95%E6%9C%9B%E5%8F%B0%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "MIYAKO GALAXY-DOME", "category": "景點", "description": "📍來間島｜夜間觀星Tour｜💰Tour外來大人¥5,500起", "url": "https://www.google.com/maps/search/?api=1&query=MIYAKO%20GALAXY-DOME%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "池間大橋・海美來展望台", "category": "景點", "description": "📍池間島｜必拍池間藍｜💰免費", "url": "https://www.google.com/maps/search/?api=1&query=%E6%B1%A0%E9%96%93%E5%A4%A7%E6%A9%8B%E3%83%BB%E6%B5%B7%E7%BE%8E%E4%BE%86%E5%B1%95%E6%9C%9B%E5%8F%B0%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "池間島心型岩", "category": "景點", "description": "📍池間島｜必拍心型岩（查潮汐）｜💰免費", "url": "https://www.google.com/maps/search/?api=1&query=%E6%B1%A0%E9%96%93%E5%B3%B6%E5%BF%83%E5%9E%8B%E5%B2%A9%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "東平安名崎・平安名埼燈塔", "category": "景點", "description": "📍本島東端｜登燈塔360度看海｜💰免費（燈塔¥300）", "url": "https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E5%B9%B3%E5%AE%89%E5%90%8D%E5%B4%8E%E3%83%BB%E5%B9%B3%E5%AE%89%E5%90%8D%E5%9F%BC%E7%87%88%E5%A1%94%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "宮古島海中公園", "category": "景點", "description": "📍本島北端｜雨天/冬季看海底｜💰大人¥1,000", "url": "https://www.google.com/maps/search/?api=1&query=%E5%AE%AE%E5%8F%A4%E5%B3%B6%E6%B5%B7%E4%B8%AD%E5%85%AC%E5%9C%92%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "雪塩ミュージアム（雪鹽博物館）", "category": "景點", "description": "📍本島北端｜必吃雪鹽霜淇淋、必買雪鹽伴手禮｜💰免費，霜淇淋¥400起", "url": "https://www.google.com/maps/search/?api=1&query=%E9%9B%AA%E5%A1%A9%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%B8%E3%82%A2%E3%83%A0%EF%BC%88%E9%9B%AA%E9%B9%BD%E5%8D%9A%E7%89%A9%E9%A4%A8%EF%BC%89%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "上野德國文化村", "category": "景點", "description": "📍本島南岸｜必看博愛記念館城堡｜💰園區免費，博愛記念館¥750", "url": "https://www.google.com/maps/search/?api=1&query=%E4%B8%8A%E9%87%8E%E5%BE%B7%E5%9C%8B%E6%96%87%E5%8C%96%E6%9D%91%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "Shigira黃金溫泉", "category": "景點", "description": "📍本島南岸｜泡黃金溫泉｜💰大人¥2,000", "url": "https://www.google.com/maps/search/?api=1&query=Shigira%E9%BB%83%E9%87%91%E6%BA%AB%E6%B3%89%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "Shigira海景吊椅", "category": "景點", "description": "📍本島南岸｜吊椅看海｜💰單程¥500/來回¥800", "url": "https://www.google.com/maps/search/?api=1&query=Shigira%E6%B5%B7%E6%99%AF%E5%90%8A%E6%A4%85%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "宮古島市熱帶植物園・體驗工芸村", "category": "景點", "description": "📍本島｜手作體驗｜💰免費入園，手作另計", "url": "https://www.google.com/maps/search/?api=1&query=%E5%AE%AE%E5%8F%A4%E5%B3%B6%E5%B8%82%E7%86%B1%E5%B8%B6%E6%A4%8D%E7%89%A9%E5%9C%92%E3%83%BB%E9%AB%94%E9%A9%97%E5%B7%A5%E8%8A%B8%E6%9D%91%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "西平安名崎", "category": "景點", "description": "📍本島西北｜必看夕陽海岬｜💰免費", "url": "https://www.google.com/maps/search/?api=1&query=%E8%A5%BF%E5%B9%B3%E5%AE%89%E5%90%8D%E5%B4%8E%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "佐良浜漁港", "category": "景點", "description": "📍伊良部島｜必逛漁村｜💰免費", "url": "https://www.google.com/maps/search/?api=1&query=%E4%BD%90%E8%89%AF%E6%B5%9C%E6%BC%81%E6%B8%AF%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "ユートピアファーム宮古島 Utopia Farm", "category": "景點", "description": "📍本島｜必吃芒果甜點｜💰入園費現場確認", "url": "https://www.google.com/maps/search/?api=1&query=%E3%83%A6%E3%83%BC%E3%83%88%E3%83%94%E3%82%A2%E3%83%95%E3%82%A1%E3%83%BC%E3%83%A0%E5%AE%AE%E5%8F%A4%E5%B3%B6%20Utopia%20Farm%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "Hilton Okinawa Miyako Island Resort 沖繩宮古島希爾頓", "category": "住宿", "description": "📍平良Turiba｜必住親子度假｜💰現場確認", "url": "https://www.google.com/maps/search/?api=1&query=Hilton%20Okinawa%20Miyako%20Island%20Resort%20%E6%B2%96%E7%B9%A9%E5%AE%AE%E5%8F%A4%E5%B3%B6%E5%B8%8C%E7%88%BE%E9%A0%93%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "Shigira Bayside Suite Allamanda", "category": "住宿", "description": "📍南岸Shigira｜必住蜜月套房｜💰2人¥32,820起（JTB）", "url": "https://www.google.com/maps/search/?api=1&query=Shigira%20Bayside%20Suite%20Allamanda%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "IRAPH SUI", "category": "住宿", "description": "📍伊良部島｜必住直飛首選｜💰現場確認", "url": "https://www.google.com/maps/search/?api=1&query=IRAPH%20SUI%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "宮古島東急ホテル＆リゾーツ", "category": "住宿", "description": "📍前濱｜必住海灘第一排｜💰2人¥26,000起（JTB）", "url": "https://www.google.com/maps/search/?api=1&query=%E5%AE%AE%E5%8F%A4%E5%B3%B6%E6%9D%B1%E6%80%A5%E3%83%9B%E3%83%86%E3%83%AB%EF%BC%86%E3%83%AA%E3%82%BE%E3%83%BC%E3%83%84%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "Hotel Locus 洛可斯飯店", "category": "住宿", "description": "📍平良市區｜必住市區吃喝方便｜💰現場確認", "url": "https://www.google.com/maps/search/?api=1&query=Hotel%20Locus%20%E6%B4%9B%E5%8F%AF%E6%96%AF%E9%A3%AF%E5%BA%97%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "the rescape", "category": "住宿", "description": "📍本島｜必住度假放空", "url": "https://www.google.com/maps/search/?api=1&query=the%20rescape%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "Rosewood Miyakojima", "category": "住宿", "description": "📍本島｜必住奢華", "url": "https://www.google.com/maps/search/?api=1&query=Rosewood%20Miyakojima%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "Canopy by Hilton Okinawa Miyako Island Resort", "category": "住宿", "description": "📍平良市區｜必住新飯店｜💰現場確認", "url": "https://www.google.com/maps/search/?api=1&query=Canopy%20by%20Hilton%20Okinawa%20Miyako%20Island%20Resort%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "宮古下地島機場 SHI", "category": "交通", "description": "📍下地島｜確認直飛班表", "url": "https://www.google.com/maps/search/?api=1&query=%E5%AE%AE%E5%8F%A4%E4%B8%8B%E5%9C%B0%E5%B3%B6%E6%A9%9F%E5%A0%B4%20SHI%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "宮古機場 MMY", "category": "交通", "description": "📍本島中央｜轉機備案", "url": "https://www.google.com/maps/search/?api=1&query=%E5%AE%AE%E5%8F%A4%E6%A9%9F%E5%A0%B4%20MMY%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "租車自駕（機場取還）", "category": "交通", "description": "📍全島｜提前訂車｜💰現場比價", "url": "https://www.google.com/maps/search/?api=1&query=%E7%A7%9F%E8%BB%8A%E8%87%AA%E9%A7%95%EF%BC%88%E6%A9%9F%E5%A0%B4%E5%8F%96%E9%82%84%EF%BC%89%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "路線巴士・觀光巴士一日遊", "category": "交通", "description": "📍全島｜不租車備案｜💰現場確認", "url": "https://www.google.com/maps/search/?api=1&query=%E8%B7%AF%E7%B7%9A%E5%B7%B4%E5%A3%AB%E3%83%BB%E8%A7%80%E5%85%89%E5%B7%B4%E5%A3%AB%E4%B8%80%E6%97%A5%E9%81%8A%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}], "entertainment": [{"name": "與那霸前濱海灘", "category": "海灘浮潛", "description": "📍本島南岸｜散步拍夕陽｜💰免費，淋浴¥100", "url": "https://www.google.com/maps/search/?api=1&query=%E8%88%87%E9%82%A3%E9%9C%B8%E5%89%8D%E6%BF%B1%E6%B5%B7%E7%81%98%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "砂山海灘", "category": "海灘浮潛", "description": "📍本島北側｜必拍拱門岩｜💰免費", "url": "https://www.google.com/maps/search/?api=1&query=%E7%A0%82%E5%B1%B1%E6%B5%B7%E7%81%98%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "新城海岸", "category": "海灘浮潛", "description": "📍本島東岸｜浮潛看海龜｜💰免費，淋浴¥100", "url": "https://www.google.com/maps/search/?api=1&query=%E6%96%B0%E5%9F%8E%E6%B5%B7%E5%B2%B8%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "渡口之濱", "category": "海灘浮潛", "description": "📍伊良部島｜海灘散步｜💰免費", "url": "https://www.google.com/maps/search/?api=1&query=%E6%B8%A1%E5%8F%A3%E4%B9%8B%E6%BF%B1%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "八重干瀨浮潛", "category": "海灘浮潛", "description": "📍池間島外海｜珊瑚礁浮潛｜💰半日約¥10,000-13,000+協力金¥500", "url": "https://www.google.com/maps/search/?api=1&query=%E5%85%AB%E9%87%8D%E5%B9%B2%E7%80%A8%E6%B5%AE%E6%BD%9B%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "伊良部島藍洞浮潛", "category": "海灘浮潛", "description": "📍伊良部島｜藍洞浮潛｜💰現場確認", "url": "https://www.google.com/maps/search/?api=1&query=%E4%BC%8A%E8%89%AF%E9%83%A8%E5%B3%B6%E8%97%8D%E6%B4%9E%E6%B5%AE%E6%BD%9B%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "海龜浮潛團（新城/保良一帶）", "category": "海灘浮潛", "description": "📍本島｜跟教練找海龜｜💰現場確認", "url": "https://www.google.com/maps/search/?api=1&query=%E6%B5%B7%E9%BE%9C%E6%B5%AE%E6%BD%9B%E5%9C%98%EF%BC%88%E6%96%B0%E5%9F%8E/%E4%BF%9D%E8%89%AF%E4%B8%80%E5%B8%B6%EF%BC%89%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "パイナガマ海灘 Painagama Beach", "category": "海灘浮潛", "description": "📍本島｜市區看夕陽｜💰免費", "url": "https://www.google.com/maps/search/?api=1&query=%E3%83%91%E3%82%A4%E3%83%8A%E3%82%AC%E3%83%9E%E6%B5%B7%E7%81%98%20Painagama%20Beach%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "長間濱", "category": "海灘浮潛", "description": "📍來間島｜必看夕陽｜💰免費", "url": "https://www.google.com/maps/search/?api=1&query=%E9%95%B7%E9%96%93%E6%BF%B1%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "中の島海岸・ユニの浜", "category": "海灘浮潛", "description": "📍下地島｜必拍沙洲（查潮汐）｜💰免費", "url": "https://www.google.com/maps/search/?api=1&query=%E4%B8%AD%E3%81%AE%E5%B3%B6%E6%B5%B7%E5%B2%B8%E3%83%BB%E3%83%A6%E3%83%8B%E3%81%AE%E6%B5%9C%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "南國雜貨TIDA 上野本店", "category": "購物", "description": "📍上野｜必買南國雜貨｜💰現場確認", "url": "https://www.google.com/maps/search/?api=1&query=%E5%8D%97%E5%9C%8B%E9%9B%9C%E8%B2%A8TIDA%20%E4%B8%8A%E9%87%8E%E6%9C%AC%E5%BA%97%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "唐吉訶德 宮古島店", "category": "購物", "description": "📍平良｜必買藥妝零食｜💰現場確認", "url": "https://www.google.com/maps/search/?api=1&query=%E5%94%90%E5%90%89%E8%A8%B6%E5%BE%B7%20%E5%AE%AE%E5%8F%A4%E5%B3%B6%E5%BA%97%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "AEON 宮古島", "category": "購物", "description": "📍平良｜必買超市伴手禮｜💰現場確認", "url": "https://www.google.com/maps/search/?api=1&query=AEON%20%E5%AE%AE%E5%8F%A4%E5%B3%B6%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "雪鹽博物館賣店", "category": "購物", "description": "📍狩俣｜必買雪鹽伴手禮｜💰雪塩さんど現場確認", "url": "https://www.google.com/maps/search/?api=1&query=%E9%9B%AA%E9%B9%BD%E5%8D%9A%E7%89%A9%E9%A4%A8%E8%B3%A3%E5%BA%97%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "古謝そば屋賣店", "category": "購物", "description": "📍平良下里｜必買宮古麵（只買麵湯包）｜💰現場確認", "url": "https://www.google.com/maps/search/?api=1&query=%E5%8F%A4%E8%AC%9D%E3%81%9D%E3%81%B0%E5%B1%8B%E8%B3%A3%E5%BA%97%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "西里通商店街", "category": "購物", "description": "📍西里通｜必逛商店街｜💰現場確認", "url": "https://www.google.com/maps/search/?api=1&query=%E8%A5%BF%E9%87%8C%E9%80%9A%E5%95%86%E5%BA%97%E8%A1%97%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}], "food": [{"name": "古謝そば屋", "category": "美食", "description": "📍平良下里｜必吃宮古麵｜💰宮古そば¥780", "url": "https://www.google.com/maps/search/?api=1&query=%E5%8F%A4%E8%AC%9D%E3%81%9D%E3%81%B0%E5%B1%8B%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "丸吉食堂", "category": "美食", "description": "📍城辺砂川｜必吃ソーキそば｜💰現場確認", "url": "https://www.google.com/maps/search/?api=1&query=%E4%B8%B8%E5%90%89%E9%A3%9F%E5%A0%82%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "菊栄食堂", "category": "美食", "description": "📍平良西里｜必吃黃咖哩附宮古麵｜💰現場確認，只收現金", "url": "https://www.google.com/maps/search/?api=1&query=%E8%8F%8A%E6%A0%84%E9%A3%9F%E5%A0%82%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "Doug's Burger", "category": "美食", "description": "📍平良下里｜必吃多良間牛漢堡｜💰¥2,240-2,950", "url": "https://www.google.com/maps/search/?api=1&query=Doug%27s%20Burger%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "焼肉なかお", "category": "美食", "description": "📍西里通｜必吃宮古牛希少部位｜💰希少部位5種¥5,300，套餐¥7,900起", "url": "https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E8%82%89%E3%81%AA%E3%81%8B%E3%81%8A%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "宮古牛焼肉 喜八", "category": "美食", "description": "📍平良下里｜必吃宮古牛5種盛合｜💰5種盛合¥2,980/人，每人¥5,000-8,000", "url": "https://www.google.com/maps/search/?api=1&query=%E5%AE%AE%E5%8F%A4%E7%89%9B%E7%84%BC%E8%82%89%20%E5%96%9C%E5%85%AB%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "ユキシオステーキ 雪塩ステーキ", "category": "美食", "description": "📍平良久貝｜必吃宮古牛漢堡排午餐¥3,300｜💰午餐¥2,750-7,700", "url": "https://www.google.com/maps/search/?api=1&query=%E3%83%A6%E3%82%AD%E3%82%B7%E3%82%AA%E3%82%B9%E3%83%86%E3%83%BC%E3%82%AD%20%E9%9B%AA%E5%A1%A9%E3%82%B9%E3%83%86%E3%83%BC%E3%82%AD%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "海の幸", "category": "美食", "description": "📍平良下里｜必吃伊勢龍蝦｜💰時價", "url": "https://www.google.com/maps/search/?api=1&query=%E6%B5%B7%E3%81%AE%E5%B9%B8%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "郷家（ごーや）", "category": "美食", "description": "📍西里通｜聽三線吃島料理｜💰每人¥3,000-5,000", "url": "https://www.google.com/maps/search/?api=1&query=%E9%83%B7%E5%AE%B6%EF%BC%88%E3%81%94%E3%83%BC%E3%82%84%EF%BC%89%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "なかゆくい商店", "category": "美食", "description": "📍伊良部島｜必吃現炸沖繩甜甜圈｜💰現場確認", "url": "https://www.google.com/maps/search/?api=1&query=%E3%81%AA%E3%81%8B%E3%82%86%E3%81%8F%E3%81%84%E5%95%86%E5%BA%97%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "Blue Turtle", "category": "美食", "description": "📍伊良部島｜必吃宮古牛漢堡排咖哩、鳳梨冰¥1,400｜💰宮古牛漢堡排咖哩¥2,100", "url": "https://www.google.com/maps/search/?api=1&query=Blue%20Turtle%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "居酒屋愛楽友〜あいらんど〜", "category": "美食", "description": "📍平良｜必吃島料理", "url": "https://www.google.com/maps/search/?api=1&query=%E5%B1%85%E9%85%92%E5%B1%8B%E6%84%9B%E6%A5%BD%E5%8F%8B%E3%80%9C%E3%81%82%E3%81%84%E3%82%89%E3%82%93%E3%81%A9%E3%80%9C%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "海鮮酒家 中山本店", "category": "美食", "description": "📍平良｜必吃島魚海鮮", "url": "https://www.google.com/maps/search/?api=1&query=%E6%B5%B7%E9%AE%AE%E9%85%92%E5%AE%B6%20%E4%B8%AD%E5%B1%B1%E6%9C%AC%E5%BA%97%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "HARRY'S Shrimp Truck", "category": "美食", "description": "📍伊良部島｜必吃蒜香蝦", "url": "https://www.google.com/maps/search/?api=1&query=HARRY%27S%20Shrimp%20Truck%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "Kitchen Mihara 宮古島", "category": "美食", "description": "📍平良｜必吃主廚手作料理", "url": "https://www.google.com/maps/search/?api=1&query=Kitchen%20Mihara%20%E5%AE%AE%E5%8F%A4%E5%B3%B6%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "THE SURF SEASIDE SCENE", "category": "咖啡", "description": "📍伊良部島｜必吃法式午間套餐｜💰午餐¥2,000-3,000", "url": "https://www.google.com/maps/search/?api=1&query=THE%20SURF%20SEASIDE%20SCENE%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "Seaside Cafe Kaiyu", "category": "咖啡", "description": "📍狩俣｜必吃鮪魚Poke丼｜💰¥1,000-1,800", "url": "https://www.google.com/maps/search/?api=1&query=Seaside%20Cafe%20Kaiyu%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "OHAMA Terrace", "category": "咖啡", "description": "📍池間島｜必吃限量塔可飯｜💰塔可飯約¥1,000", "url": "https://www.google.com/maps/search/?api=1&query=OHAMA%20Terrace%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "Gelato Cafe Ninufa", "category": "咖啡", "description": "📍池間島｜必吃島產水果冰淇淋｜💰單球¥650", "url": "https://www.google.com/maps/search/?api=1&query=Gelato%20Cafe%20Ninufa%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "AOSORA PARLOR", "category": "咖啡", "description": "📍來間島｜必喝芒果冰沙｜💰¥700-1,200", "url": "https://www.google.com/maps/search/?api=1&query=AOSORA%20PARLOR%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "楽園の果実", "category": "咖啡", "description": "📍來間島｜必吃芒果百匯｜💰完熟芒果百匯¥2,200-2,500", "url": "https://www.google.com/maps/search/?api=1&query=%E6%A5%BD%E5%9C%92%E3%81%AE%E6%9E%9C%E5%AE%9F%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "PAINAGAMA BLUE BOOTH", "category": "咖啡", "description": "📍平良市區｜必吃宮古Dog｜💰¥800-1,500", "url": "https://www.google.com/maps/search/?api=1&query=PAINAGAMA%20BLUE%20BOOTH%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "GOODMANS COFFEE", "category": "咖啡", "description": "📍平良市區｜必喝手沖咖啡｜💰¥500-900", "url": "https://www.google.com/maps/search/?api=1&query=GOODMANS%20COFFEE%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "島cafe Tunkaraya とぅんからや", "category": "咖啡", "description": "📍上野｜必吃宮古牛漢堡排｜💰¥1,000-2,000", "url": "https://www.google.com/maps/search/?api=1&query=%E5%B3%B6cafe%20Tunkaraya%20%E3%81%A8%E3%81%85%E3%82%93%E3%81%8B%E3%82%89%E3%82%84%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "Doug's Coffee", "category": "咖啡", "description": "📍平良市區｜必喝手沖｜💰現場確認", "url": "https://www.google.com/maps/search/?api=1&query=Doug%27s%20Coffee%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "Ensemble Coffee Miyako Island", "category": "咖啡", "description": "📍平良｜必喝咖啡", "url": "https://www.google.com/maps/search/?api=1&query=Ensemble%20Coffee%20Miyako%20Island%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}, {"name": "cafe & yado como", "category": "咖啡", "description": "📍伊良部島｜必吃宮古牛漢堡排午餐｜💰現場確認", "url": "https://www.google.com/maps/search/?api=1&query=cafe%20%26%20yado%20como%20%E5%AE%AE%E5%8F%A4%E5%B3%B6", "latitude": "", "longitude": ""}]}, "flights": [], "tagOptions": {}};</script>
+    <script>
+        const mapLocations = [];
+
+const MAP_MIN_ZOOM = 5, MAP_MAX_ZOOM = 18, TILE = 256;
+
+        let mapIsLoaded = false;
+        let mapCenter = [37.5665, 126.9780];   // [lat, lon]
+        let mapZoom = 12;
+        let providerIndex = 0;              // 目前優先使用的底圖
+        let renderPending = false;
+        let selectedPlace = null;
+        let mapCategoryFilter = "all";
+        let lastWheelTime = 0;
+
+        const tileCache = new Map();        // key "z/x/y" -> <img>
+        const pinElements = new Map();      // place.name -> <button>
+        const pointers = new Map();         // pointerId -> {x, y}
+        let pinchDist = 0;
+        let dragMoved = false;
+        const tileStats = { ok: 0, failed: 0 };
+
+        function escapeMapText(value) {
+            return String(value).replace(/[&<>"']/g, char => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[char]);
+        }
+
+        // Web Mercator 投影（像素座標，左上角為 0,0）
+        function latLonToWorld(lat, lon, zoom) {
+            const size = TILE * Math.pow(2, zoom);
+            const s = Math.sin(Math.max(-85.0511, Math.min(85.0511, lat)) * Math.PI / 180);
+            return [(lon + 180) / 360 * size, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * size];
+        }
+        function worldToLatLon(x, y, zoom) {
+            const size = TILE * Math.pow(2, zoom);
+            const n = Math.PI - 2 * Math.PI * y / size;
+            return [180 / Math.PI * Math.atan(Math.sinh(n)), x / size * 360 - 180];
+        }
+
+        function queueMapRender() {
+            if (renderPending) return;
+            renderPending = true;
+            requestAnimationFrame(() => { renderPending = false; renderTravelMap(); });
+        }
+
+        function setMapStatus(text) {
+            const el = document.getElementById('map-status');
+            if (el) el.textContent = text;
+        }
+
+        function filterMapByCategory(category, button) {
+            mapCategoryFilter = category || "all";
+            document.querySelectorAll("#map-category-filter .map-filter-btn").forEach(btn => {
+                const active = btn.dataset.mapCategory === mapCategoryFilter;
+                btn.classList.toggle("active", active);
+                btn.setAttribute("aria-pressed", String(active));
+            });
+            if (selectedPlace && mapCategoryFilter !== "all" && selectedPlace.label !== mapCategoryFilter) closeMapPopup();
+            const shown = mapCategoryFilter === "all" ? mapLocations.length : mapLocations.filter(place => place.label === mapCategoryFilter).length;
+            setMapStatus(mapCategoryFilter === "all"
+                ? "已標示 " + mapLocations.length + " 個地點；拖曳移動、兩指／滾輪／雙擊縮放，點選標記查看連結。"
+                : "顯示「" + mapCategoryFilter + "」" + shown + " 個地點；拖曳移動、兩指／滾輪／雙擊縮放。");
+            if (button) button.blur();
+            queueMapRender();
+        }
+        function showMapWarning(html) {
+            const el = document.getElementById('map-warning');
+            el.innerHTML = html;
+            el.classList.remove('hidden');
+        }
+        function hideMapWarning() { document.getElementById('map-warning').classList.add('hidden'); }
+
+        function loadTile(img, z, x, y, attempt) {
+            // attempt：從 providerIndex 起算已嘗試的來源數
+            if (attempt >= TILE_PROVIDERS.length) {
+                tileStats.failed++;
+                img.dataset.failed = '1';
+                checkTileHealth();
+                return;
+            }
+            const p = TILE_PROVIDERS[(providerIndex + attempt) % TILE_PROVIDERS.length];
+            if (z > p.maxZoom) { loadTile(img, z, x, y, attempt + 1); return; }
+            img.referrerPolicy = 'strict-origin-when-cross-origin';
+            img.onload = () => {
+                img.classList.add('loaded');
+                tileStats.ok++;
+                if (attempt > 0 && providerIndex === 0) {
+                    // 預設來源失敗、備援成功：改以備援為優先，避免每張圖磚都先失敗一次
+                    providerIndex = (providerIndex + attempt) % TILE_PROVIDERS.length;
+                    document.getElementById('map-attribution').textContent = p.attr;
+                }
+                checkTileHealth();
+            };
+            img.onerror = () => loadTile(img, z, x, y, attempt + 1);
+            img.src = p.url(z, x, y);
+        }
+
+        function checkTileHealth() {
+            if (tileStats.ok === 0 && tileStats.failed >= 3) {
+                showMapWarning('底圖圖磚無法載入（已嘗試 OpenStreetMap、CARTO、Esri）。常見原因：網路無法連線、廣告／隱私擴充功能攔截（ERR_BLOCKED_BY_CLIENT），或用 file:// 直接開啟被圖磚伺服器拒絕。標記與連結仍可使用。<br><button type="button" id="map-retry">重新載入底圖</button>');
+                const btn = document.getElementById('map-retry');
+                if (btn) btn.onclick = (e) => { e.stopPropagation(); retryTiles(); };
+            } else if (tileStats.ok > 0) {
+                hideMapWarning();
+            }
+        }
+        function retryTiles() {
+            tileCache.forEach(img => img.remove());
+            tileCache.clear();
+            tileStats.ok = 0; tileStats.failed = 0;
+            providerIndex = 0;
+            hideMapWarning();
+            queueMapRender();
+        }
+
+        function clampCenter() {
+            mapCenter[0] = Math.max(-84, Math.min(84, mapCenter[0]));
+            mapCenter[1] = ((mapCenter[1] + 180) % 360 + 360) % 360 - 180;
+        }
+
+        function renderTravelMap() {
+            const map = document.getElementById('travel-map');
+            const tiles = document.getElementById('map-tiles');
+            const markers = document.getElementById('map-markers');
+            const width = map.clientWidth, height = map.clientHeight;
+            if (!width || !height) return;   // 分頁隱藏時容器尺寸為 0，等顯示後再畫
+
+            const z = mapZoom, count = Math.pow(2, z);
+            clampCenter();
+            const c = latLonToWorld(mapCenter[0], mapCenter[1], z);
+            const left = c[0] - width / 2, top = c[1] - height / 2;
+            const firstX = Math.floor(left / TILE), lastX = Math.floor((left + width) / TILE);
+            const firstY = Math.max(0, Math.floor(top / TILE)), lastY = Math.min(count - 1, Math.floor((top + height) / TILE));
+
+            // 圖磚：重複使用既有 <img>，只更新位置（拖曳時不再閃爍、不重複下載）
+            const needed = new Set();
+            for (let ty = firstY; ty <= lastY; ty++) {
+                for (let tx = firstX; tx <= lastX; tx++) {
+                    const wrapX = ((tx % count) + count) % count;
+                    const key = z + '/' + tx + '/' + ty;
+                    needed.add(key);
+                    let img = tileCache.get(key);
+                    if (!img) {
+                        img = document.createElement('img');
+                        img.alt = ''; img.draggable = false; img.decoding = 'async';
+                        tileCache.set(key, img);
+                        tiles.appendChild(img);
+                        loadTile(img, z, wrapX, ty, 0);
+                    }
+                    img.style.left = Math.round(tx * TILE - left) + 'px';
+                    img.style.top = Math.round(ty * TILE - top) + 'px';
+                }
+            }
+            tileCache.forEach((img, key) => {
+                if (!needed.has(key)) { img.remove(); tileCache.delete(key); }
+            });
+
+            // 標記：只建立一次；近距離的同類別地點稍微錯開，避免圖釘重疊。
+            const placedPins = new Map();
+            mapLocations.forEach(place => {
+                let pin = pinElements.get(place.name);
+                if (!pin) {
+                    pin = document.createElement('button');
+                    pin.type = 'button'; pin.className = 'map-pin'; pin.title = place.name;
+                    pin.innerHTML = '<span><b></b></span>';
+                    pin.addEventListener('click', event => { event.stopPropagation(); showMapPopup(pin.mapPlace); });
+                    markers.appendChild(pin);
+                    pinElements.set(place.name, pin);
+                }
+                pin.title = place.name;
+                pin.mapPlace = place;
+                pin.setAttribute('aria-label', place.displayLabel + '：' + place.name);
+                const pinFace = pin.querySelector('span');
+                const pinIcon = pin.querySelector('b');
+                if (pinFace) pinFace.style.background = place.color;
+                if (pinIcon) pinIcon.textContent = place.symbol;
+                const pt = latLonToWorld(place.coords[0], place.coords[1], z);
+                let pinX = pt[0] - left, pinY = pt[1] - top;
+                const isVisible = mapCategoryFilter === "all" || place.label === mapCategoryFilter;
+                if (isVisible) {
+                    const nearby = placedPins.get(place.label) || [];
+                    const minDistance = 32;
+                    if (nearby.some(p => Math.hypot(pinX - p.x, pinY - p.y) < minDistance)) {
+                        let found = false;
+                        for (let radius = 34; radius <= 140 && !found; radius += 22) {
+                            for (let step = 0; step < 16; step++) {
+                                const angle = (Math.PI * 2 * step) / 16;
+                                const candidateX = pt[0] - left + Math.cos(angle) * radius;
+                                const candidateY = pt[1] - top + Math.sin(angle) * radius;
+                                if (nearby.every(p => Math.hypot(candidateX - p.x, candidateY - p.y) >= minDistance)) {
+                                    pinX = candidateX; pinY = candidateY; found = true; break;
+                                }
+                            }
+                        }
+                    }
+                    nearby.push({ x: pinX, y: pinY });
+                    placedPins.set(place.label, nearby);
+                }
+                pin.style.left = pinX + 'px';
+                pin.style.top = pinY + 'px';
+                pin.style.display = isVisible ? "block" : "none";
+                pin.classList.toggle('active', selectedPlace === place);
+            });
+            if (selectedPlace) positionMapPopup(selectedPlace);
+        }
+
+        function positionMapPopup(place) {
+            const map = document.getElementById('travel-map');
+            const popup = document.getElementById('map-popup');
+            const pin = pinElements.get(place?.name);
+            if (!map || !popup || !pin || pin.style.display === 'none' || popup.classList.contains('hidden')) return;
+            const mapRect = map.getBoundingClientRect();
+            const pinRect = pin.getBoundingClientRect();
+            const width = popup.offsetWidth || 220;
+            const height = popup.offsetHeight || 88;
+            const gap = 10, margin = 8;
+            let left = pinRect.right - mapRect.left + gap;
+            let side = 'right';
+            if (left + width > map.clientWidth - margin) { left = pinRect.left - mapRect.left - width - gap; side = 'left'; }
+            left = Math.max(margin, Math.min(left, map.clientWidth - width - margin));
+            const top = Math.max(margin, Math.min(pinRect.top - mapRect.top + pinRect.height / 2 - height / 2, map.clientHeight - height - margin));
+            popup.style.left = left + 'px';
+            popup.style.top = top + 'px';
+            popup.dataset.side = side;
+        }
+
+        function showMapPopup(place) {
+            selectedPlace = place;
+            const popup = document.getElementById('map-popup');
+            const url = /^https?:\/\//i.test(place.url || '')
+                ? place.url
+                : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place.name || '');
+            popup.innerHTML = '<div class="flex items-start justify-between gap-2"><div><div class="font-bold text-sm text-slate-800">' + escapeMapText(place.name) + '</div><div class="text-xs text-slate-500 mt-0.5">' + escapeMapText(place.symbol) + ' ' + escapeMapText(place.displayLabel || place.label) + '</div></div><button type="button" class="text-slate-400 px-1 text-lg leading-none" aria-label="關閉">×</button></div><a class="map-place-link inline-flex items-center gap-1 text-xs font-semibold text-blue-700 mt-2" target="_blank" rel="noopener noreferrer" href="' + escapeMapText(url) + '">開啟地圖連結 <i class="fa-solid fa-arrow-up-right-from-square"></i></a>';
+            popup.classList.remove('hidden');
+            popup.querySelector('button').addEventListener('click', event => { event.stopPropagation(); closeMapPopup(); });
+            popup.querySelector('.map-place-link')?.addEventListener('click', event => event.stopPropagation());
+            requestAnimationFrame(() => positionMapPopup(place));
+            queueMapRender();
+        }
+        function closeMapPopup() {
+            selectedPlace = null;
+            document.getElementById('map-popup').classList.add('hidden');
+            queueMapRender();
+        }
+
+        // 縮放時保持螢幕上某一點（滑鼠／手指位置）不動
+        function zoomAt(newZoom, px, py) {
+            const map = document.getElementById('travel-map');
+            newZoom = Math.max(MAP_MIN_ZOOM, Math.min(MAP_MAX_ZOOM, newZoom));
+            if (newZoom === mapZoom) return;
+            const w = map.clientWidth, h = map.clientHeight;
+            if (px === undefined) { px = w / 2; py = h / 2; }
+            const c = latLonToWorld(mapCenter[0], mapCenter[1], mapZoom);
+            const pointLL = worldToLatLon(c[0] - w / 2 + px, c[1] - h / 2 + py, mapZoom);
+            mapZoom = newZoom;
+            const pw = latLonToWorld(pointLL[0], pointLL[1], mapZoom);
+            mapCenter = worldToLatLon(pw[0] - px + w / 2, pw[1] - py + h / 2, mapZoom);
+            queueMapRender();
+        }
+
+        function fitMapToPlaces() {
+            const map = document.getElementById('travel-map');
+            const w = map.clientWidth || 340, h = map.clientHeight || 420;
+            const padX = 50, padTop = 64, padBottom = 28;   // 圖釘向上突出約 40px，上方多留空間
+            for (let z = 17; z >= MAP_MIN_ZOOM; z--) {
+                const pts = mapLocations.map(p => latLonToWorld(p.coords[0], p.coords[1], z));
+                const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+                const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+                if (maxX - minX <= w - 2 * padX && maxY - minY <= h - padTop - padBottom || z === MAP_MIN_ZOOM) {
+                    mapZoom = z;
+                    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2 - (padTop - padBottom) / 2;
+                    mapCenter = worldToLatLon(cx, cy, z);
+                    break;
+                }
+            }
+        }
+
+        function bindMapEvents(map) {
+            document.querySelectorAll("#map-category-filter .map-filter-btn").forEach(button => {
+                button.addEventListener("click", event => {
+                    event.stopPropagation();
+                    filterMapByCategory(button.dataset.mapCategory, button);
+                });
+            });
+            map.addEventListener('pointerdown', event => {
+                const control = event.target.closest('#map-controls, #map-popup, #map-warning, a, button:not(.map-pin)');
+                if (control) return;
+                pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+                dragMoved = false;
+                if (pointers.size === 2) {
+                    const [a, b] = [...pointers.values()];
+                    pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+                    for (const pointerId of pointers.keys()) {
+                        try { map.setPointerCapture(pointerId); } catch {}
+                    }
+                } else if (!event.target.closest('.map-pin')) {
+                    try { map.setPointerCapture(event.pointerId); } catch {}
+                }
+                map.classList.add('dragging');
+            });
+            map.addEventListener('pointermove', event => {
+                const prev = pointers.get(event.pointerId);
+                if (!prev) return;
+                const cur = { x: event.clientX, y: event.clientY };
+                if (pointers.size === 1) {
+                    const dx = cur.x - prev.x, dy = cur.y - prev.y;
+                    if (Math.abs(dx) + Math.abs(dy) > 0) dragMoved = true;
+                    const c = latLonToWorld(mapCenter[0], mapCenter[1], mapZoom);
+                    mapCenter = worldToLatLon(c[0] - dx, c[1] - dy, mapZoom);
+                    queueMapRender();
+                } else if (pointers.size === 2) {
+                    pointers.set(event.pointerId, cur);
+                    const [a, b] = [...pointers.values()];
+                    const dist = Math.hypot(a.x - b.x, a.y - b.y), rect = map.getBoundingClientRect();
+                    const mx = (a.x + b.x) / 2 - rect.left, my = (a.y + b.y) / 2 - rect.top;
+                    if (pinchDist > 0) {
+                        if (dist / pinchDist > 1.15) { zoomAt(mapZoom + 1, mx, my); pinchDist = dist; }
+                        else if (dist / pinchDist < 0.87) { zoomAt(mapZoom - 1, mx, my); pinchDist = dist; }
+                    }
+                    dragMoved = true;
+                }
+                pointers.set(event.pointerId, cur);
+            });
+            const endPointer = event => {
+                pointers.delete(event.pointerId);
+                pinchDist = 0;
+                if (pointers.size === 0) map.classList.remove('dragging');
+            };
+            map.addEventListener('pointerup', endPointer);
+            map.addEventListener('pointercancel', endPointer);
+            map.addEventListener('wheel', event => {
+                event.preventDefault();
+                const now = Date.now();
+                if (now - lastWheelTime < 180) return;   // 觸控板連續滾動時避免一次跳多級
+                lastWheelTime = now;
+                const rect = map.getBoundingClientRect();
+                zoomAt(mapZoom + (event.deltaY < 0 ? 1 : -1), event.clientX - rect.left, event.clientY - rect.top);
+            }, { passive: false });
+            map.addEventListener('dblclick', event => {
+                if (event.target.closest('button, a')) return;
+                const rect = map.getBoundingClientRect();
+                zoomAt(mapZoom + 1, event.clientX - rect.left, event.clientY - rect.top);
+            });
+            map.addEventListener('click', event => {
+                if (dragMoved) { dragMoved = false; return; }   // 拖曳結束不要關閉資訊框
+                if (event.target.closest('#map-popup, .map-pin, #map-controls')) return;
+                closeMapPopup();
+            });
+            document.getElementById('map-zoom-in').addEventListener('click', e => { e.stopPropagation(); zoomAt(mapZoom + 1); });
+            document.getElementById('map-zoom-out').addEventListener('click', e => { e.stopPropagation(); zoomAt(mapZoom - 1); });
+            document.getElementById('map-reset').addEventListener('click', e => { e.stopPropagation(); closeMapPopup(); fitMapToPlaces(); queueMapRender(); });
+            window.addEventListener('resize', queueMapRender);
+            if (window.ResizeObserver) new ResizeObserver(queueMapRender).observe(map);
+        }
+
+        function initializeTravelMap() {
+            const map = document.getElementById('travel-map');
+            if (!mapIsLoaded) {
+                fitMapToPlaces();
+                bindMapEvents(map);
+                mapIsLoaded = true;
+            }
+            queueMapRender();
+            filterMapByCategory(mapCategoryFilter);
+        }
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.tab-content').forEach(section => {
+                section.classList.add('hidden');
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            document.body.dataset.activeTab = tabId;
+            window.dispatchEvent(new CustomEvent('trip:tab-change', { detail: { tabId } }));
+
+            if (tabId === 'sec-map') initializeTravelMap();
+
+            document.querySelectorAll('.nav-btn').forEach(button => {
+                button.classList.remove('active');
+                button.classList.add('text-slate-400');
+            });
+
+            btn.classList.add('active');
+            btn.classList.remove('text-slate-400');
+
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+    </script>
+    <script>window.TRIP_ID = "miyako"; window.TRIP_EYEBROW = "MIYAKO JOURNEY"; window.TRIP_MAP_QUERY_SUFFIX = "Miyakojima, Japan"; window.TRIP_CURRENCY = "JPY"; window.TRIP_API_URL = "https://hanoi-trip-editor-api.weiding741-0f0.workers.dev";</script>
+    <script>(function(){var q=new URLSearchParams(location.search);var id=(q.get("id")||"trip").toLowerCase();if(!/^[a-z0-9-]{1,40}$/.test(id))id="trip";window.TRIP_ID=id;var name=q.get("name")||"";var flag=q.get("flag")||"";if(name){window.TRIP_MAP_QUERY_SUFFIX=name;if(window.TRIP_SEED){window.TRIP_SEED.title=name+"之旅";window.TRIP_SEED.weatherLocation=name;}document.title=name+"旅遊";var h=document.querySelector("header h1");if(h)h.textContent=name+"之旅";}if(flag){var f=document.querySelector("header .text-2xl");if(f)f.textContent=flag;if(window.TRIP_SEED)window.TRIP_SEED.flag=flag;}})();</script>
+    <script src="../editor.js?v=date-currency-20261212"></script>
+</body>
+</html>
