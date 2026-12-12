@@ -25,7 +25,7 @@
   .del{border:0;background:#f0fdfa;color:#0f766e;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:700;cursor:pointer}
   form{background:#fff;border:1px solid #f1f5f9;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:16px;margin-top:20px}
   form h3{margin:0 0 12px;font-size:16px} label{display:block;font-size:12px;font-weight:700;color:#475569;margin:10px 0 4px}
-  input{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;background:#fff}
+  select{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;background:#fff} input{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;background:#fff}
   .row{display:grid;grid-template-columns:84px 1fr;gap:10px}
   button.primary{width:100%;margin-top:14px;border:0;background:#0f766e;color:#fff;font-weight:800;font-size:15px;padding:13px;border-radius:11px;cursor:pointer}
   button.ghost{width:100%;margin-top:10px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-weight:700;padding:11px;border-radius:11px;cursor:pointer}
@@ -34,7 +34,7 @@
 </style>
 </head>
 <body>
-<header><div class="wrap"><span class="flag">✈️</span><div><h1>旅遊行程</h1><p>選擇國家，查看各自獨立的行程</p></div></div></header>
+<header><div class="wrap"><span class="flag">✈️</span><div style="flex:1"><h1>旅遊行程</h1><p>選擇國家，查看各自獨立的行程</p></div><button type="button" id="refresh" aria-label="重新整理" title="重新整理" style="border:0;background:rgba(255,255,255,.18);color:#fff;width:40px;height:40px;border-radius:999px;font-size:19px;cursor:pointer">↻</button></div></header>
 <main>
   <h2>🌏 國家行程</h2>
   <div id="cards"></div>
@@ -82,6 +82,7 @@
     var box=document.getElementById("cards");
     if(!list.length){box.innerHTML='<div class="empty">目前沒有國家行程，請在下方新增，或還原預設。</div>';return}
     box.innerHTML=list.map(function(c){
+      if(c.href.indexOf("./trip/")===0&&c.href.indexOf("currency=")<0){var g=[["日本|東京|大阪|京都|北海道|沖繩|宮古","JPY"],["韓國|首爾|釜山","KRW"],["越南|河內|胡志明|峴港","VND"],["泰國|曼谷|清邁","THB"],["美國|紐約","USD"],["香港","HKD"],["新加坡","SGD"],["中國|上海|北京","CNY"],["英國|倫敦","GBP"],["澳洲|雪梨","AUD"],["法國|德國|義大利|西班牙|巴黎","EUR"]];var cur=c.currency||"USD";for(var i=0;i<g.length;i++){if(new RegExp(g[i][0]).test(c.name)){cur=g[i][1];break}}c.href+="&currency="+cur}
       return '<div class="card"><a href="'+esc(c.href)+'">'
         +'<span class="flag">'+esc(c.flag||"✈️")+'</span><span><span class="name">'+esc(c.name)+'</span>'
         +(c.date?'<div class="date">'+esc(c.date)+'</div>':'')+'</span><span class="go">›</span></a>'
@@ -117,6 +118,7 @@
   document.getElementById("restore").addEventListener("click",function(){
     var s=load();s.hidden=[];save(s);render();
   });
+  document.getElementById("refresh").addEventListener("click",function(){var u=new URL(location.href);u.searchParams.set("r",Date.now());location.replace(u.toString())});
   render();
 })();
 </script>
