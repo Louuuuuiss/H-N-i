@@ -104,14 +104,26 @@
   }
 
   function mapCategoryIcon(key, category) {
+    const cat = String(category || "");
+    if (cat.startsWith("海鮮")) return "🦀";
+    if (cat === "市場") return "🧺";
+    if (cat === "住宿") return "🏨";
+    if (cat === "交通") return "🚇";
+    if (cat === "烤肉") return "🥩";
+    if (cat === "咖啡") return "☕";
+    if (cat === "汗蒸幕") return "♨";
+    if (cat === "頭皮SPA") return "💆";
+    if (cat === "搓澡按摩") return "🛁";
+    if (cat === "購物") return "🛍";
+    if (cat === "Anma暗黑") return "🌙";
     if (key === "attractions") return "🏛";
     if (key === "food") {
-      if (category === "米其林一星") return "⭐";
-      if (category === "必比登") return "🍲";
+      if (cat === "米其林一星") return "⭐";
+      if (cat === "必比登") return "🍲";
       return "🍽";
     }
-    const lower = String(category || "").toLocaleLowerCase();
-    if (lower === "spa" || category === "水療") return "♨";
+    const lower = cat.toLocaleLowerCase();
+    if (lower === "spa" || cat === "水療") return "♨";
     if (lower === "barber") return "✂";
     if (lower === "club") return "🎉";
     if (lower === "ktv") return "🎤";
@@ -413,7 +425,7 @@
         legend.append(button);
       };
       makeFilter("全部", "all");
-      [...new Set(all.map(item => categoryMapLabel(item.category || "未分類")).filter(Boolean))].forEach(category => makeFilter(mapCategoryIcon(category === "景點" ? "attractions" : ["米其林一星", "必比登", "米其林入選"].includes(category) ? "food" : "entertainment", category) + " " + category, category));
+      [...new Set(all.map(item => categoryMapLabel(item.category || "未分類")).filter(Boolean))].forEach(category => makeFilter(mapCategoryIcon(["景點","住宿","交通","市場"].includes(category) || category.startsWith("海鮮-水產") || category.startsWith("海鮮-市場") || category.startsWith("海鮮-乾貨") ? "attractions" : ["汗蒸幕","頭皮SPA","搓澡按摩","購物","Anma暗黑","SPA","Barber","Bar"].includes(category) ? "entertainment" : "food", category) + " " + category, category));
     }
     if (typeof mapLocations !== "undefined") {
       mapLocations.splice(0, mapLocations.length, ...categoryMap());
@@ -488,7 +500,7 @@
       externalIcon.setAttribute("aria-hidden", "true");
       if (sectionId === "sec-attractions") {
         tag.classList.add("bg-blue-100", "text-blue-800");
-        tag.append(document.createTextNode("景點"), externalIcon);
+        tag.append(document.createTextNode(category || "景點"), externalIcon);
       } else if (sectionId === "sec-entertainment") {
         const displayCategory = ({ spa: "SPA", barber: "Barber", bar: "Bar" })[category.toLocaleLowerCase()] || category;
         tag.classList.add("bg-purple-100", "text-purple-800");
