@@ -910,7 +910,7 @@
     document.getElementById("trip-form").addEventListener("submit", async event => {
       event.preventDefault(); readForm();
       const msg = document.getElementById("save-message"); msg.textContent = "正在儲存…";
-      try { await api("/api/content", { method: "POST", body: JSON.stringify({ content: state }) }); editorHasUnsavedChanges = false; renderPage(); msg.textContent = "已儲存到 Cloudflare。"; }
+      try { if (TRIP_ID !== "hanoi") { const probe = await api("/api/content"); if (probe.trip !== TRIP_ID) throw new Error("後端尚未更新多國隔離，請先重新部署 Worker 再儲存，避免覆蓋河內資料。"); } await api("/api/content", { method: "POST", body: JSON.stringify({ content: state }) }); editorHasUnsavedChanges = false; renderPage(); msg.textContent = "已儲存到 Cloudflare。"; }
       catch (error) { msg.textContent = error.message; }
     });
     document.getElementById("logout-button").addEventListener("click", async () => { if (editorHasUnsavedChanges && !window.confirm("有尚未儲存的修改，確定登出並放棄嗎？")) return; try { await api("/api/logout", { method: "POST", body: "{}" }); } catch {} editorHasUnsavedChanges = false; token = ""; sessionStorage.removeItem(TOKEN_KEY); closeDialog(); });
@@ -1187,7 +1187,7 @@
   async function syncSharedFavorites(mergeLocal = false) {
     if (favoriteSyncPending) return;
     try {
-      const remote = await api("/api/favorites");
+      const remote = await api("/api/favorites"); if (TRIP_ID !== "hanoi" && remote.trip !== TRIP_ID) return; // 舊版 Worker 未隔離國家，忽略避免混入河內收藏
       const serverFavorites = new Set(Array.isArray(remote.favorites) ? remote.favorites : []);
       if (mergeLocal) {
         const uploads = [...favorites].filter(id => !serverFavorites.has(id));
@@ -1249,7 +1249,7 @@
       placeActions(document.body.dataset.activeTab || "sec-itinerary");
     }
     state = captureInitial();
-    try { const result = await api("/api/content", { headers: token ? { Authorization: `Bearer ${token}` } : {} }); if (result.content) { state = result.content; state.tagOptions ||= {}; state.flights ||= []; state.weatherLocation ||= DEFAULT_WEATHER; renderPage(); } }
+    try { const result = await api("/api/content", { headers: token ? { Authorization: `Bearer ${token}` } : {} }); if (result.content && (TRIP_ID === "hanoi" || result.trip === TRIP_ID)) { state = result.content; state.tagOptions ||= {}; state.flights ||= []; state.weatherLocation ||= DEFAULT_WEATHER; renderPage(); } }
     catch (error) { console.warn("旅程資料尚未從 Cloudflare 載入：", error.message); }
     if (token) { try { await api("/api/content"); } catch { token = ""; sessionStorage.removeItem(TOKEN_KEY); } }
     await syncSharedFavorites(true);

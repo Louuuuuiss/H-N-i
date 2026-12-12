@@ -112,7 +112,7 @@ export default {
         const trip = tripOf(url);
         if (!trip) return json({ error: "行程代碼格式不正確。" }, 400, origin);
         const row = await env.DB.prepare("SELECT content FROM trip_content WHERE section = ?").bind(contentSection(trip)).first();
-        return json({ content: row ? JSON.parse(row.content) : null }, 200, origin);
+        return json({ content: row ? JSON.parse(row.content) : null, trip }, 200, origin);
       }
 
       if (url.pathname === "/api/content" && request.method === "POST") {
@@ -122,7 +122,7 @@ export default {
         const body = await request.json().catch(() => null);
         if (!body || !validContent(body.content)) return json({ error: "資料格式不正確，請檢查後再儲存。" }, 400, origin);
         await env.DB.prepare("INSERT INTO trip_content(section, content, updated_at) VALUES(?, ?, datetime('now')) ON CONFLICT(section) DO UPDATE SET content = excluded.content, updated_at = excluded.updated_at").bind(contentSection(trip), JSON.stringify(body.content)).run();
-        return json({ saved: true }, 200, origin);
+        return json({ saved: true, trip }, 200, origin);
       }
 
       if (url.pathname === "/api/favorites" && request.method === "GET") {
@@ -134,7 +134,7 @@ export default {
         const favorites = trip === "hanoi"
           ? all.filter(id => !/^[a-z0-9-]{1,40}:(sec-)/.test(id) || id.startsWith("sec-"))
           : all.filter(id => id.startsWith(trip + ":")).map(id => id.slice(trip.length + 1));
-        return json({ favorites }, 200, origin);
+        return json({ favorites, trip }, 200, origin);
       }
 
       if (url.pathname === "/api/favorites" && request.method === "POST") {
@@ -147,7 +147,7 @@ export default {
         } else {
           await env.DB.prepare("DELETE FROM shared_favorites WHERE place_id = ?").bind(favoriteKey(trip, body.placeId)).run();
         }
-        return json({ saved: true }, 200, origin);
+        return json({ saved: true, trip }, 200, origin);
       }
 
       if (url.pathname === "/api/logout" && request.method === "POST") {
