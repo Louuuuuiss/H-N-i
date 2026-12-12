@@ -1,7 +1,12 @@
 (() => {
   const API = window.TRIP_API_URL || "";
-  const TOKEN_KEY = "hanoi-trip-editor-token";
-  const FAVORITES_KEY = "hanoi-trip-favorites-v1";
+  const TRIP_ID = /^[a-z0-9-]{1,40}$/.test(String(window.TRIP_ID || "").toLowerCase()) ? String(window.TRIP_ID).toLowerCase() : "hanoi";
+  const IS_HANOI = TRIP_ID === "hanoi";
+  // 河內保留舊 storage key 向後相容；其他國家各自獨立，避免互相覆蓋
+  const TOKEN_KEY = IS_HANOI ? "hanoi-trip-editor-token" : "trip-editor-token:" + TRIP_ID;
+  const FAVORITES_KEY = IS_HANOI ? "hanoi-trip-favorites-v1" : "trip-favorites-v1:" + TRIP_ID;
+  const DEFAULT_WEATHER = { hanoi: "Hanoi, Vietnam", korea: "Seoul, South Korea" }[TRIP_ID] || "";
+  const apiPath = path => path + (path.includes("?") ? "&" : "?") + "trip=" + encodeURIComponent(TRIP_ID);
   let favoriteSyncPending = 0;
   let favorites;
   try { favorites = new Set(JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]")); }
@@ -49,8 +54,8 @@
       name: textOf(card, "h3"), category: card.dataset.entCategory || "SPA", description: textOf(card, "p"), url: safeUrl(card.querySelector("a")?.href), latitude: "", longitude: ""
     }));
     const foodItems = (typeof michelinData !== "undefined" ? michelinData : []).map(item => ({
-      name: item.name, category: item.type === "star" ? "米其林一星" : item.type === "bib" ? "必比登" : "米其林入選", description: item.desc,
-      url: item.name === "Lamai Garden" ? "https://www.google.com/maps/search/?api=1&query=Lamai%20Garden%2C%20Hanoi" : "", latitude: "", longitude: ""
+      name: item.name, category: item.category || (item.type === "star" ? "米其林一星" : item.type === "bib" ? "必比登" : "米其林入選"), description: item.desc,
+      url: item.url || (item.name === "Lamai Garden" ? "https://www.google.com/maps/search/?api=1&query=Lamai%20Garden%2C%20Hanoi" : ""), latitude: "", longitude: ""
     }));
     const map = typeof mapLocations !== "undefined" ? mapLocations : [];
     for (const [key, list] of [["attractions", attractionItems], ["entertainment", entertainmentItems], ["food", foodItems]]) {
@@ -65,7 +70,7 @@
       title: h1?.textContent.trim() || "旅行行程",
       dateRange: document.querySelector("header p")?.textContent.trim() || "",
       duration: document.querySelector("header span.bg-red-800")?.textContent.trim() || "",
-      weatherLocation: "",
+      weatherLocation: DEFAULT_WEATHER,
       days,
       places: { attractions: attractionItems, entertainment: entertainmentItems, food: foodItems },
       flights: []
@@ -76,7 +81,8 @@
     if (!API) return Promise.reject(new Error("編輯服務尚未設定。"));
     const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
     if (token) headers.Authorization = `Bearer ${token}`;
-    return fetch(`${API}${path}`, { ...options, headers }).then(async response => {
+    const fullPath = (path.startsWith("/api/content") || path.startsWith("/api/favorites")) ? apiPath(path) : path;
+    return fetch(`${API}${fullPath}`, { ...options, headers }).then(async response => {
       const body = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(body.error || "連線失敗，請稍後再試。");
       return body;
@@ -734,7 +740,7 @@
     return '<label class="edit-label flight-time-editor">' + esc(label) + '（24 小時制）<input class="edit-input time-wheel" type="time" lang="en-GB" step="60" name="' + name + '" aria-label="' + esc(label) + '" value="' + esc(time) + '" /></label>';
   }
   function tabContents() {
-    if (activeTab === "trip") return `<div class="editor-section-intro"><span class="editor-section-kicker">TRIP SETTINGS</span><h3>旅程基本資料</h3><p>設定名稱、日期與天數，這些資訊會顯示在頁首。</p></div><div class="edit-grid trip-settings-grid">${input("國旗／圖示", "flag", state.flag, "text", "例如 🇯🇵")}${input("旅程標題", "title", state.title)}${input("日期範圍", "dateRange", state.dateRange)}${input("行程天數說明", "duration", state.duration)}${input("天氣地區", "weatherLocation", state.weatherLocation || "", "text", "例如 Hanoi, Vietnam")}</div>`;
+    if (activeTab === "trip") return `<div class="editor-section-intro"><span class="editor-section-kicker">TRIP SETTINGS</span><h3>旅程基本資料</h3><p>設定名稱、日期與天數，這些資訊會顯示在頁首。</p></div><div class="edit-grid trip-settings-grid">${input("國旗／圖示", "flag", state.flag, "text", "例如 🇯🇵")}${input("旅程標題", "title", state.title)}${input("日期範圍", "dateRange", state.dateRange)}${input("行程天數說明", "duration", state.duration)}${input("天氣地區", "weatherLocation", state.weatherLocation || "", "text", DEFAULT_WEATHER ? "例如 " + DEFAULT_WEATHER : "例如 Seoul, South Korea")}</div>`;
     if (activeTab === "flights") {
       state.flights ||= [];
       const cards = state.flights.map((flight, i) => '<section class="edit-card editor-flight-card"><div class="editor-card-heading"><strong>' + esc(flight.direction || "航班") + ' · ' + esc(flight.flightNumber || "新航班") + '</strong><button type="button" class="edit-button tiny danger" data-delete-flight="' + i + '">移除此航班</button></div><div class="edit-grid flight-fields">' +
@@ -1224,11 +1230,13 @@
       const actions = el("div", "flex items-center gap-2 trip-header-actions");
       const login = el("button", "trip-editor-login", "登入編輯");
       login.type = "button"; login.addEventListener("click", async () => { if (!token) return loginDialog(); try { await api("/api/content"); editorHasUnsavedChanges = false; editDialog(); } catch { token = ""; sessionStorage.removeItem(TOKEN_KEY); loginDialog(); } });
+      const backHome = el("a", "trip-add-home trip-refresh", "⌂");
+      backHome.href = "../"; backHome.setAttribute("aria-label", "回首頁"); backHome.title = "回首頁"; backHome.style.textDecoration = "none";
       const homeButton = el("button", "trip-add-home trip-refresh", "↻");
       homeButton.type = "button"; homeButton.setAttribute("aria-label", "重新整理"); homeButton.title = "重新整理"; homeButton.addEventListener("click", () => window.location.reload());
-      actions.append(homeButton, login); header.append(actions);
+      actions.append(backHome, homeButton, login); header.append(actions);
       const h1 = header.querySelector("h1");
-      if (h1 && !header.querySelector(".trip-eyebrow")) h1.insertAdjacentElement("beforebegin", el("span", "trip-eyebrow", "HANOI JOURNEY"));
+      if (h1 && !header.querySelector(".trip-eyebrow")) h1.insertAdjacentElement("beforebegin", el("span", "trip-eyebrow", window.TRIP_EYEBROW || (IS_HANOI ? "HANOI JOURNEY" : "TRAVEL JOURNEY")));
       const placeActions = tabId => {
         homeButton.style.display = tabId === "sec-itinerary" ? "" : "none";
         if (tabId === "sec-itinerary") header.append(actions);
@@ -1241,7 +1249,7 @@
       placeActions(document.body.dataset.activeTab || "sec-itinerary");
     }
     state = captureInitial();
-    try { const result = await api("/api/content", { headers: token ? { Authorization: `Bearer ${token}` } : {} }); if (result.content) { state = result.content; state.tagOptions ||= {}; state.flights ||= []; state.weatherLocation ||= ""; renderPage(); } }
+    try { const result = await api("/api/content", { headers: token ? { Authorization: `Bearer ${token}` } : {} }); if (result.content) { state = result.content; state.tagOptions ||= {}; state.flights ||= []; state.weatherLocation ||= DEFAULT_WEATHER; renderPage(); } }
     catch (error) { console.warn("旅程資料尚未從 Cloudflare 載入：", error.message); }
     if (token) { try { await api("/api/content"); } catch { token = ""; sessionStorage.removeItem(TOKEN_KEY); } }
     await syncSharedFavorites(true);

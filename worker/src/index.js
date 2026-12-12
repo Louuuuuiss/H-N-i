@@ -47,6 +47,14 @@ async function authorized(request, env) {
   return true;
 }
 
+// 每個國家獨立儲存：hanoi 沿用舊 section 向後相容，其他國家用 editor-v1:<trip>
+function tripOf(url) {
+  const trip = (url.searchParams.get("trip") || "hanoi").toLowerCase();
+  return /^[a-z0-9-]{1,40}$/.test(trip) ? trip : null;
+}
+function contentSection(trip) { return trip === "hanoi" ? "editor-v1" : "editor-v1:" + trip; }
+function favoriteKey(trip, placeId) { return trip === "hanoi" ? placeId : trip + ":" + placeId; }
+
 function validContent(value) {
   if (!value || typeof value !== "object" || typeof value.title !== "string" || typeof value.dateRange !== "string" || typeof value.duration !== "string") return false;
   if (!Array.isArray(value.days) || !value.places || !["attractions", "entertainment", "food"].every(key => Array.isArray(value.places[key]))) return false;
@@ -101,30 +109,43 @@ export default {
       }
 
       if (url.pathname === "/api/content" && request.method === "GET") {
-        const row = await env.DB.prepare("SELECT content FROM trip_content WHERE section = ?").bind("editor-v1").first();
+        const trip = tripOf(url);
+        if (!trip) return json({ error: "行程代碼格式不正確。" }, 400, origin);
+        const row = await env.DB.prepare("SELECT content FROM trip_content WHERE section = ?").bind(contentSection(trip)).first();
         return json({ content: row ? JSON.parse(row.content) : null }, 200, origin);
       }
 
       if (url.pathname === "/api/content" && request.method === "POST") {
+        const trip = tripOf(url);
+        if (!trip) return json({ error: "行程代碼格式不正確。" }, 400, origin);
         if (!await authorized(request, env)) return json({ error: "登入已逾期，請重新登入。" }, 401, origin);
         const body = await request.json().catch(() => null);
         if (!body || !validContent(body.content)) return json({ error: "資料格式不正確，請檢查後再儲存。" }, 400, origin);
-        await env.DB.prepare("INSERT INTO trip_content(section, content, updated_at) VALUES(?, ?, datetime('now')) ON CONFLICT(section) DO UPDATE SET content = excluded.content, updated_at = excluded.updated_at").bind("editor-v1", JSON.stringify(body.content)).run();
+        await env.DB.prepare("INSERT INTO trip_content(section, content, updated_at) VALUES(?, ?, datetime('now')) ON CONFLICT(section) DO UPDATE SET content = excluded.content, updated_at = excluded.updated_at").bind(contentSection(trip), JSON.stringify(body.content)).run();
         return json({ saved: true }, 200, origin);
       }
 
       if (url.pathname === "/api/favorites" && request.method === "GET") {
+        const trip = tripOf(url);
+        if (!trip) return json({ error: "行程代碼格式不正確。" }, 400, origin);
         const rows = await env.DB.prepare("SELECT place_id FROM shared_favorites ORDER BY created_at, place_id").all();
-        return json({ favorites: (rows.results || []).map(row => row.place_id) }, 200, origin);
+        const all = (rows.results || []).map(row => row.place_id);
+        // hanoi 舊資料無前綴；其他國家只回傳自己前綴並去掉前綴
+        const favorites = trip === "hanoi"
+          ? all.filter(id => !/^[a-z0-9-]{1,40}:(sec-)/.test(id) || id.startsWith("sec-"))
+          : all.filter(id => id.startsWith(trip + ":")).map(id => id.slice(trip.length + 1));
+        return json({ favorites }, 200, origin);
       }
 
       if (url.pathname === "/api/favorites" && request.method === "POST") {
+        const trip = tripOf(url);
+        if (!trip) return json({ error: "行程代碼格式不正確。" }, 400, origin);
         const body = await request.json().catch(() => null);
         if (!body || typeof body.placeId !== "string" || body.placeId.length > 1000 || typeof body.favorite !== "boolean") return json({ error: "收藏資料格式不正確。" }, 400, origin);
         if (body.favorite) {
-          await env.DB.prepare("INSERT INTO shared_favorites(place_id) VALUES(?) ON CONFLICT(place_id) DO NOTHING").bind(body.placeId).run();
+          await env.DB.prepare("INSERT INTO shared_favorites(place_id) VALUES(?) ON CONFLICT(place_id) DO NOTHING").bind(favoriteKey(trip, body.placeId)).run();
         } else {
-          await env.DB.prepare("DELETE FROM shared_favorites WHERE place_id = ?").bind(body.placeId).run();
+          await env.DB.prepare("DELETE FROM shared_favorites WHERE place_id = ?").bind(favoriteKey(trip, body.placeId)).run();
         }
         return json({ saved: true }, 200, origin);
       }

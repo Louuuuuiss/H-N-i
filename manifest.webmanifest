@@ -1,6 +1,6 @@
 {
-  "name": "河內之旅",
-  "short_name": "河內旅遊",
+  "name": "旅遊行程",
+  "short_name": "旅遊",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -19,6 +19,6 @@
       "type": "image/png",
       "purpose": "any"
     }
-  ]
+  ],
+  "description": "多國旅遊行程：河內、韓國首爾與自訂國家，各自獨立儲存"
 }
-
