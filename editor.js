@@ -1265,7 +1265,7 @@
     state = captureInitial();
     renderPage(); // 無遠端資料（新國家/舊版Worker）也用種子資料套用現代排版
     document.body.style.visibility = "visible"; // 現代排版就緒後才顯示，避免紅色舊模板閃現
-    try { const result = await api("/api/content", { headers: token ? { Authorization: `Bearer ${token}` } : {} }); if (result.content && (TRIP_ID === "hanoi" || result.trip === TRIP_ID)) { state = result.content; state.tagOptions ||= {}; state.flights ||= []; state.weatherLocation ||= DEFAULT_WEATHER; renderPage(); } }
+    try { const result = await api("/api/content", { headers: token ? { Authorization: `Bearer ${token}` } : {} }); if (result.content && (TRIP_ID === "hanoi" || result.trip === TRIP_ID)) { const seedPlaces = state.places; state = result.content; state.places ||= { attractions: [], entertainment: [], food: [] }; for (const key of ["attractions","entertainment","food"]) { const have = new Set((state.places[key]||[]).map(p=>p.name)); for (const p of (seedPlaces?.[key]||[])) if (!have.has(p.name)) state.places[key].push(p); } state.tagOptions ||= {}; state.flights ||= []; state.weatherLocation ||= DEFAULT_WEATHER; renderPage(); } }
     catch (error) { console.warn("旅程資料尚未從 Cloudflare 載入：", error.message); }
     if (token) { try { await api("/api/content"); } catch { token = ""; sessionStorage.removeItem(TOKEN_KEY); } }
     await syncSharedFavorites(true);
