@@ -68,7 +68,8 @@
     {id:"hanoi",name:"越南河內",flag:"🇻🇳",date:"11/12 (四) - 11/15 (日)",href:"./hanoi/",preset:true},
     {id:"korea",name:"韓國首爾",flag:"🇰🇷",date:"2027/01/07 (四) - 01/12 (二) · 6天",href:"./korea/",preset:true},
     {id:"miyako",name:"日本宮古島",flag:"🇯🇵",date:"2027/02/10 (三) - 02/13 (六) · 4天",href:"./miyako/",preset:true},
-    {id:"okinawa",name:"日本沖繩",flag:"🇯🇵",date:"日期待填",href:"./okinawa/",preset:true}
+    {id:"okinawa",name:"日本沖繩",flag:"🇯🇵",date:"日期待填",href:"./okinawa/",preset:true},
+    {id:"manila",name:"菲律賓馬尼拉",flag:"🇵🇭",date:"日期待填",href:"./manila/",preset:true}
   ];
   function load(){try{var v=JSON.parse(localStorage.getItem(KEY)||"{}");return{custom:Array.isArray(v.custom)?v.custom:[],hidden:Array.isArray(v.hidden)?v.hidden:[],edits:v.edits||{}}}catch(e){return{custom:[],hidden:[],edits:{}}}}
   function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
