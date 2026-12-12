@@ -24,6 +24,8 @@
   const placeEditFilters = { attractions: "all", entertainment: "all", food: "all" };
   let token = sessionStorage.getItem(TOKEN_KEY) || "";
   let weatherCache = { location: "", promise: null, data: null, loadedAt: 0 };
+  let fxRate = null, fxAmount = "";
+  const FX_CURRENCY = { hanoi: ["VND", "₫"], korea: ["KRW", "₩"] }[TRIP_ID] || ["KRW", "₩"];
 
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const safeUrl = value => { try { const u = new URL(value); return ["https:", "http:"].includes(u.protocol) ? u.href : ""; } catch { return ""; } };
@@ -368,6 +370,18 @@
         dayPicker.append(button);
       });
       if (weatherCache.location === String(state.weatherLocation || "").trim() && weatherCache.data) renderDayWeather(weatherCache.location, weatherCache.data);
+      let fxRow = document.getElementById("trip-fx-row");
+      if (!fxRow) {
+        fxRow = el("div", "trip-fx-row"); fxRow.id = "trip-fx-row";
+        const fxInput = el("input", "trip-fx-input"); fxInput.type = "number"; fxInput.inputMode = "decimal"; fxInput.placeholder = "輸入金額"; fxInput.setAttribute("aria-label", "匯率換算金額");
+        const fxOut = el("span", "trip-fx-out", "= NT$ —");
+        const fxNote = el("span", "trip-fx-note", "");
+        const updateFx = () => { fxAmount = fxInput.value; const n = Number(fxInput.value); fxOut.textContent = fxRate && n > 0 ? "= NT$ " + new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Math.round(n * fxRate)) : "= NT$ —"; };
+        fxInput.addEventListener("input", updateFx);
+        fxRow.append(el("span", "trip-fx-label", "💱 " + FX_CURRENCY[1]), fxInput, el("span", "trip-fx-unit", FX_CURRENCY[0]), fxOut, fxNote);
+        dayPicker.insertAdjacentElement("afterend", fxRow);
+        fetch("https://open.er-api.com/v6/latest/" + FX_CURRENCY[0]).then(r => r.json()).then(d => { if (d.rates?.TWD) { fxRate = d.rates.TWD; fxNote.textContent = "1 " + FX_CURRENCY[0] + " ≈ NT$" + fxRate.toFixed(4); updateFx(); } }).catch(() => { fxNote.textContent = "匯率載入失敗"; });
+      } else if (fxRow.previousElementSibling !== dayPicker) dayPicker.insertAdjacentElement("afterend", fxRow);
 
       const selectedDay = state.days[activeDayIndex];
       const items = selectedDay?.items || [];
@@ -988,7 +1002,7 @@
       main.max-w-md{max-width:780px!important;padding:22px 18px 32px!important}
       .tab-content>h2{color:var(--trip-ink)!important;font-size:1.2rem!important;margin-bottom:16px!important}
       .tab-content>h2 i{color:var(--trip-teal)!important}
-      #trip-day-picker{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 16px;margin:0 0 8px;scrollbar-width:none;scroll-snap-type:x mandatory}
+      #trip-fx-row{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #d7e6e4;border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:14px;color:#134e4a}.trip-fx-input{width:110px;border:1px solid #b9d8d4;border-radius:9px;padding:7px 10px;font-size:15px;font-weight:700;color:#0f3d3a;background:#f4f8f7}.trip-fx-out{font-weight:800;color:#0f766e}.trip-fx-note{margin-left:auto;font-size:11px;color:#789395}#trip-day-picker{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 16px;margin:0 0 8px;scrollbar-width:none;scroll-snap-type:x mandatory}
       #trip-day-picker::-webkit-scrollbar{display:none}
       .trip-day-choice{flex:0 0 104px;min-height:112px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding:13px 14px;border:1px solid transparent;border-radius:19px;background:#eaf2f1;color:#50696b;text-align:left;scroll-snap-align:start}
       .trip-day-choice .trip-day-number{font-size:10px;letter-spacing:.13em;font-weight:800}
