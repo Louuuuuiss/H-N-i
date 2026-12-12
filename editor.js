@@ -1249,6 +1249,7 @@
       placeActions(document.body.dataset.activeTab || "sec-itinerary");
     }
     state = captureInitial();
+    renderPage(); // 無遠端資料（新國家/舊版Worker）也用種子資料套用現代排版
     try { const result = await api("/api/content", { headers: token ? { Authorization: `Bearer ${token}` } : {} }); if (result.content && (TRIP_ID === "hanoi" || result.trip === TRIP_ID)) { state = result.content; state.tagOptions ||= {}; state.flights ||= []; state.weatherLocation ||= DEFAULT_WEATHER; renderPage(); } }
     catch (error) { console.warn("旅程資料尚未從 Cloudflare 載入：", error.message); }
     if (token) { try { await api("/api/content"); } catch { token = ""; sessionStorage.removeItem(TOKEN_KEY); } }
