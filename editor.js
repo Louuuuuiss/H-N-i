@@ -26,7 +26,7 @@
   let weatherCache = { location: "", promise: null, data: null, loadedAt: 0 };
   let fxRate = null, fxAmount = "";
   const DEFAULT_CURRENCY = { hanoi: "VND", korea: "KRW" }[TRIP_ID] || "KRW";
-  const CURRENCY_SYMBOLS = { KRW: "₩", VND: "₫", JPY: "¥", TWD: "NT$", USD: "US$", THB: "฿", EUR: "€", HKD: "HK$", SGD: "S$", CNY: "¥", GBP: "£", AUD: "A$" };
+  const CURRENCY_SYMBOLS = { KRW: "₩", VND: "₫", JPY: "¥", TWD: "NT$", USD: "US$", THB: "฿", EUR: "€", HKD: "HK$", SGD: "S$", CNY: "¥", GBP: "£", AUD: "A$", PHP: "₱" };
   const tripCurrency = () => String(state?.currency || new URLSearchParams(location.search).get("currency") || window.TRIP_CURRENCY || DEFAULT_CURRENCY).toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3) || DEFAULT_CURRENCY;
   let fxCurrencyUsed = "";
 
