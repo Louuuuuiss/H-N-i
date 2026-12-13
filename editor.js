@@ -1331,6 +1331,19 @@
             if (!remoteDay.destination) remoteDay.destination = seedDay.destination || "";
             if (!remoteDay.items?.length && seedDay.items?.length) remoteDay.items = JSON.parse(JSON.stringify(seedDay.items));
           });
+          // seed 指定覆寫的天數（如航班抵達／返程日）以 seed 為準
+          (seedState.daysOverride || []).forEach(i => {
+            if (seedState.days?.[i]) state.days[i] = JSON.parse(JSON.stringify(seedState.days[i]));
+          });
+          // 航班空白欄位以 seed 補齊（已填寫的不覆蓋）
+          state.flights ||= [];
+          (seedState.flights || []).forEach(seedFlight => {
+            const remoteFlight = state.flights.find(f => f.direction === seedFlight.direction);
+            if (!remoteFlight) { state.flights.push({ ...seedFlight }); return; }
+            for (const [k, v] of Object.entries(seedFlight)) {
+              if (!remoteFlight[k] || remoteFlight[k] === "09:00") remoteFlight[k] = v;
+            }
+          });
           state.seedVersion = seedState.seedVersion;
         } else if (remoteTotal < seedTotal / 2) {
           for (const key of keys) { const have = new Set((state.places[key]||[]).map(p=>p.name)); for (const p of (seedPlaces?.[key]||[])) if (!have.has(p.name)) state.places[key].push(p); }
