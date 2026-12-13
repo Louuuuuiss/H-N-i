@@ -1312,16 +1312,18 @@
         const seedTotal = keys.reduce((n,k)=>n+(seedPlaces?.[k]?.length||0),0);
         const remoteTotal = keys.reduce((n,k)=>n+(state.places[k]?.length||0),0);
         if ((seedState.seedVersion || 1) > (state.seedVersion || 1)) {
-          // seed 版本較新：以 url（其次店名）對照，覆寫簡化後的 name/category/description 並補齊
+          // seed 版本較新：地點以 seed 的分類與分頁為準重建（跨分頁移動不留舊副本），
+          // 使用者自行新增、seed 沒有的地點保留在原分頁
+          const seedKeys = new Set();
+          for (const key of keys) for (const sp of (seedPlaces?.[key] || [])) {
+            if (sp.url) seedKeys.add("url:" + sp.url);
+            seedKeys.add("name:" + String(sp.name || "").trim().toLowerCase());
+          }
           for (const key of keys) {
-            state.places[key] ||= [];
-            const byUrl = new Map(state.places[key].filter(p=>p.url).map(p=>[p.url,p]));
-            const byName = new Map(state.places[key].map(p=>[p.name,p]));
-            for (const sp of (seedPlaces?.[key]||[])) {
-              const hit = (sp.url && byUrl.get(sp.url)) || byName.get(sp.name);
-              if (hit) Object.assign(hit, { name: sp.name, category: sp.category, description: sp.description, url: sp.url || hit.url, latitude: sp.latitude ?? hit.latitude, longitude: sp.longitude ?? hit.longitude });
-              else state.places[key].push({ ...sp });
-            }
+            const userAdded = (state.places[key] || []).filter(p =>
+              !(p.url && seedKeys.has("url:" + p.url)) &&
+              !seedKeys.has("name:" + String(p.name || "").trim().toLowerCase()));
+            state.places[key] = [...(seedPlaces?.[key] || []).map(p => ({ ...p })), ...userAdded];
           }
           // seed 版本較新：遠端空白的天數以 seed 補齊（已填寫的天數不覆蓋）
           state.days ||= [];
