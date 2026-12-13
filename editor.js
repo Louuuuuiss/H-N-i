@@ -1319,8 +1319,10 @@
             if (sp.url) seedKeys.add("url:" + sp.url);
             seedKeys.add("name:" + String(sp.name || "").trim().toLowerCase());
           }
+          const dropNames = new Set((seedState.placesDropNames || []).map(n => String(n).trim().toLowerCase()));
           for (const key of keys) {
             const userAdded = (state.places[key] || []).filter(p =>
+              !dropNames.has(String(p.name || "").trim().toLowerCase()) &&
               !(p.url && seedKeys.has("url:" + p.url)) &&
               !seedKeys.has("name:" + String(p.name || "").trim().toLowerCase()));
             state.places[key] = [...(seedPlaces?.[key] || []).map(p => ({ ...p })), ...userAdded];
