@@ -1323,6 +1323,14 @@
               else state.places[key].push({ ...sp });
             }
           }
+          // seed 版本較新：遠端空白的天數以 seed 補齊（已填寫的天數不覆蓋）
+          state.days ||= [];
+          (seedState.days || []).forEach((seedDay, i) => {
+            const remoteDay = state.days[i];
+            if (!remoteDay) { state.days[i] = JSON.parse(JSON.stringify(seedDay)); return; }
+            if (!remoteDay.destination) remoteDay.destination = seedDay.destination || "";
+            if (!remoteDay.items?.length && seedDay.items?.length) remoteDay.items = JSON.parse(JSON.stringify(seedDay.items));
+          });
           state.seedVersion = seedState.seedVersion;
         } else if (remoteTotal < seedTotal / 2) {
           for (const key of keys) { const have = new Set((state.places[key]||[]).map(p=>p.name)); for (const p of (seedPlaces?.[key]||[])) if (!have.has(p.name)) state.places[key].push(p); }
