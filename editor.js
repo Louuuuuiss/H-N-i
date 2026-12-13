@@ -1320,12 +1320,29 @@
             seedKeys.add("name:" + String(sp.name || "").trim().toLowerCase());
           }
           const dropNames = new Set((seedState.placesDropNames || []).map(n => String(n).trim().toLowerCase()));
+          // 使用者自加地點的舊分類別名，統一成現行分類與分頁
+          const categoryAliases = {
+            "spa": ["entertainment", "SPA按摩"], "水療": ["entertainment", "SPA按摩"], "barber": ["entertainment", "SPA按摩"],
+            "bar": ["entertainment", "酒吧"], "BAR": ["entertainment", "酒吧"], "酒吧": ["entertainment", "酒吧"],
+            "CLUB": ["entertainment", "Club夜生活"], "KTV": ["entertainment", "Club夜生活"],
+            "shopping": ["entertainment", "購物"], "nightmarket": ["attractions", "市場"],
+            "市場小吃": ["attractions", "市場"], "市場": ["attractions", "市場"],
+            "米其林入選": ["food", "米其林"], "必比登": ["food", "米其林"], "米其林一星": ["food", "米其林"],
+            "其他": ["food", "美食"]
+          };
+          const userAddedBySection = { attractions: [], entertainment: [], food: [] };
           for (const key of keys) {
-            const userAdded = (state.places[key] || []).filter(p =>
-              !dropNames.has(String(p.name || "").trim().toLowerCase()) &&
-              !(p.url && seedKeys.has("url:" + p.url)) &&
-              !seedKeys.has("name:" + String(p.name || "").trim().toLowerCase()));
-            state.places[key] = [...(seedPlaces?.[key] || []).map(p => ({ ...p })), ...userAdded];
+            for (const p of (state.places[key] || [])) {
+              if (dropNames.has(String(p.name || "").trim().toLowerCase())) continue;
+              if ((p.url && seedKeys.has("url:" + p.url)) ||
+                  seedKeys.has("name:" + String(p.name || "").trim().toLowerCase())) continue;
+              const alias = categoryAliases[p.category];
+              if (alias) { p.category = alias[1]; userAddedBySection[alias[0]].push(p); }
+              else userAddedBySection[key].push(p);
+            }
+          }
+          for (const key of keys) {
+            state.places[key] = [...(seedPlaces?.[key] || []).map(p => ({ ...p })), ...userAddedBySection[key]];
           }
           // seed 版本較新：遠端空白的天數以 seed 補齊（已填寫的天數不覆蓋）
           state.days ||= [];
