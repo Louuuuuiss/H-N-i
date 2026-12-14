@@ -326,6 +326,39 @@
     return hit ? estimatedCostsFromNote(hit.description) : {};
   }
   const padDate = v => String(v || "").replace(/(\d{1,2})\/(\d{1,2})/g, (m, a, b) => a.padStart(2, "0") + "/" + b.padStart(2, "0"));
+
+  function ensureNotesTab() {
+    if (document.getElementById("sec-notes")) return;
+    const main = document.querySelector("main");
+    const navGrid = document.querySelector("nav.fixed.bottom-0 > div");
+    if (!main || !navGrid) return;
+    const section = el("section", "tab-content hidden");
+    section.id = "sec-notes";
+    section.innerHTML = `<h2><i class="fa-solid fa-note-sticky"></i> 備註</h2><div class="bg-white" style="border-radius:18px;padding:16px"><textarea id="trip-notes-text" rows="14" placeholder="在這裡寫備註…（登入後才能儲存）" style="width:100%;border:1px solid #dceceb;border-radius:12px;padding:12px;font-size:15px;line-height:1.6;resize:vertical"></textarea><div style="display:flex;align-items:center;gap:10px;margin-top:10px"><button type="button" id="trip-notes-save" class="edit-button" style="padding:9px 18px;border-radius:999px">儲存備註</button><span id="trip-notes-msg" style="font-size:13px;color:#61767b"></span></div></div>`;
+    main.append(section);
+    navGrid.style.gridTemplateColumns = "repeat(6,1fr)";
+    const btn = el("button", "nav-btn flex flex-col items-center text-slate-400");
+    btn.type = "button";
+    btn.innerHTML = `<i class="fa-solid fa-note-sticky text-lg"></i><span class="text-[10px] mt-1 font-medium">備註</span>`;
+    btn.addEventListener("click", () => { if (typeof switchTab === "function") switchTab("sec-notes", btn); });
+    navGrid.append(btn);
+    section.querySelector("#trip-notes-save").addEventListener("click", async () => {
+      const msg = section.querySelector("#trip-notes-msg");
+      if (!token) { msg.textContent = "請先登入編輯再儲存。"; return; }
+      state.notes = section.querySelector("#trip-notes-text").value;
+      msg.textContent = "儲存中…";
+      try {
+        if (TRIP_ID !== "hanoi") { const probe = await api("/api/content"); if (probe.trip !== TRIP_ID) throw new Error("後端隔離未確認"); }
+        await api("/api/content", { method: "POST", body: JSON.stringify({ content: state }) });
+        msg.textContent = "已儲存。";
+      } catch (e) { msg.textContent = "儲存失敗：" + e.message; }
+    });
+  }
+  function renderNotes() {
+    ensureNotesTab();
+    const ta = document.getElementById("trip-notes-text");
+    if (ta && document.activeElement !== ta) ta.value = state.notes || "";
+  }
   function renderPage() {
     if (!state) return;
     const savedPageScroll = window.scrollY;
@@ -345,6 +378,7 @@
     }
     refreshTripWeather();
     renderFlightSummary();
+    renderNotes();
     const itinerary = document.getElementById("sec-itinerary");
     if (itinerary) {
       if (state.days.length) activeDayIndex = Math.min(activeDayIndex, state.days.length - 1);
@@ -1098,6 +1132,7 @@
       nav .nav-btn:nth-child(3):before{content:"♨️"}
       nav .nav-btn:nth-child(4):before{content:"🍜"}
       nav .nav-btn:nth-child(5):before{content:"🗺️"}
+      nav .nav-btn:nth-child(6):before{content:"📝"}
       nav .nav-btn:before{display:block;font-size:18px;line-height:1.2}
       @media(min-width:700px){header.sticky{max-width:480px;margin:0 auto;border-radius:26px 26px 0 0}}
       .flight-summary{margin:0;padding:0 16px 12px;background:linear-gradient(145deg,#fff 30%,#eaf8f6)}
