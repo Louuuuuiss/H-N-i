@@ -364,7 +364,7 @@
     ensureNotesTab();
     const wrap = document.getElementById("trip-notes-list");
     if (!wrap) return;
-    const list = notesList();
+    const list = notesList().map((n,i)=>({...n,_i:i})).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||a._i-b._i);
     wrap.innerHTML = "";
     const msg = el("div"); msg.style.cssText = "font-size:13px;color:#61767b;margin:6px 2px";
     if (!list.length) wrap.append(el("div", "", "尚無備註。"));
@@ -374,7 +374,7 @@
       const head = el("button");
       head.type = "button";
       head.style.cssText = "display:flex;width:100%;align-items:center;gap:8px;background:none;border:0;padding:0;text-align:left;font-size:16px;font-weight:700;color:#29484a";
-      head.innerHTML = `<span style="flex:1">${esc(note.title || "備註")}</span><span class="note-arrow" style="color:#93a2a3">▸</span>`;
+      head.innerHTML = `<span style="flex:1">${note.pinned ? "📌 " : ""}${esc(note.title || "備註")}</span><span class="note-arrow" style="color:#93a2a3">▸</span>`;
       const body = el("div");
       body.style.cssText = "display:none;white-space:pre-wrap;font-size:14px;line-height:1.65;color:#40565a;margin-top:10px";
       body.textContent = note.body || "";
@@ -390,16 +390,19 @@
         editBtn.style.cssText = "padding:6px 14px;border-radius:999px;font-size:13px";
         const delBtn = el("button", "edit-button secondary", "刪除"); delBtn.type = "button";
         delBtn.style.cssText = "padding:6px 14px;border-radius:999px;font-size:13px;color:#b91c1c";
-        editBtn.addEventListener("click", () => showNoteForm(wrap, list, idx, msg));
-        delBtn.addEventListener("click", () => { if (window.confirm("確定刪除這條備註？")) saveNotes(list.filter((_, i) => i !== idx), msg); });
-        row.append(editBtn, delBtn); card.append(row);
+        editBtn.addEventListener("click", () => showNoteForm(wrap, notesList(), note._i, msg));
+        delBtn.addEventListener("click", () => { if (window.confirm("確定刪除這條備註？")) saveNotes(notesList().filter((_, i) => i !== note._i), msg); });
+        const pinBtn = el("button", "edit-button secondary", note.pinned ? "取消置頂" : "置頂"); pinBtn.type = "button";
+        pinBtn.style.cssText = "padding:6px 14px;border-radius:999px;font-size:13px";
+        pinBtn.addEventListener("click", () => { const next = notesList().map(n => ({ ...n })); next[note._i].pinned = !next[note._i].pinned; saveNotes(next, msg); });
+        row.append(pinBtn, editBtn, delBtn); card.append(row);
       }
       wrap.append(card);
     });
     if (token) {
       const addBtn = el("button", "edit-button", "＋ 新增備註"); addBtn.type = "button";
       addBtn.style.cssText = "padding:10px 20px;border-radius:999px;margin-top:4px";
-      addBtn.addEventListener("click", () => showNoteForm(wrap, list, -1, msg));
+      addBtn.addEventListener("click", () => showNoteForm(wrap, notesList(), -1, msg));
       wrap.append(addBtn);
     } else {
       const hint = el("div", "", "登入編輯後可新增、編輯備註。");
