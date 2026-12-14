@@ -721,15 +721,7 @@
     };
     makeButton("全部", "all");
     makeButton("♡ 我的最愛", "favorites");
-    const toggle = el("button", `${className} bg-white text-slate-600 border border-slate-200 text-xs px-3 py-1.5 rounded-full font-medium shrink-0`, "展開分類 ▾");
-    toggle.type = "button";
-    let expanded = activeFilter !== "all" && activeFilter !== "favorites";
-    toggle.textContent = expanded ? "收起分類 ▴" : "展開分類 ▾";
-    toggle.addEventListener("click", () => {
-      expanded = !expanded;
-      holder.querySelectorAll(".filter-category-btn").forEach(b => b.style.display = expanded ? "" : "none");
-      toggle.textContent = expanded ? "收起分類 ▴" : "展開分類 ▾";
-    });
+    categories.forEach(category => makeButton(category, category));
     holder.append(toggle);
     categories.forEach(category => {
       makeButton(category, category);
