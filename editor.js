@@ -357,7 +357,7 @@
   function renderNotes() {
     ensureNotesTab();
     const ta = document.getElementById("trip-notes-text");
-    if (ta && document.activeElement !== ta) ta.value = state.notes || "";
+    if (ta && document.activeElement !== ta) ta.value = state.notes || window.TRIP_SEED?.notes || "";
   }
   function renderPage() {
     if (!state) return;
