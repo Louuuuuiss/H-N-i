@@ -327,6 +327,23 @@
   }
   const padDate = v => String(v || "").replace(/(\d{1,2})\/(\d{1,2})/g, (m, a, b) => a.padStart(2, "0") + "/" + b.padStart(2, "0"));
 
+  function notesList() {
+    if (Array.isArray(state.notes)) return state.notes;
+    if (Array.isArray(window.TRIP_SEED?.notesList)) return JSON.parse(JSON.stringify(window.TRIP_SEED.notesList));
+    if (typeof state.notes === "string" && state.notes.trim()) return [{ title: "備註", body: state.notes }];
+    if (typeof window.TRIP_SEED?.notes === "string" && window.TRIP_SEED.notes.trim()) return [{ title: "備註", body: window.TRIP_SEED.notes }];
+    return [];
+  }
+  async function saveNotes(list, msg) {
+    state.notes = list;
+    if (msg) msg.textContent = "儲存中…";
+    try {
+      if (TRIP_ID !== "hanoi") { const probe = await api("/api/content"); if (probe.trip !== TRIP_ID) throw new Error("後端隔離未確認"); }
+      await api("/api/content", { method: "POST", body: JSON.stringify({ content: state }) });
+      if (msg) msg.textContent = "已儲存。";
+      renderNotes();
+    } catch (e) { if (msg) msg.textContent = "儲存失敗：" + e.message; }
+  }
   function ensureNotesTab() {
     if (document.getElementById("sec-notes")) return;
     const main = document.querySelector("main");
@@ -334,30 +351,79 @@
     if (!main || !navGrid) return;
     const section = el("section", "tab-content hidden");
     section.id = "sec-notes";
-    section.innerHTML = `<h2><i class="fa-solid fa-note-sticky"></i> 備註</h2><div class="bg-white" style="border-radius:18px;padding:16px"><textarea id="trip-notes-text" rows="14" placeholder="在這裡寫備註…（登入後才能儲存）" style="width:100%;border:1px solid #dceceb;border-radius:12px;padding:12px;font-size:15px;line-height:1.6;resize:vertical"></textarea><div style="display:flex;align-items:center;gap:10px;margin-top:10px"><button type="button" id="trip-notes-save" class="edit-button" style="padding:9px 18px;border-radius:999px">儲存備註</button><span id="trip-notes-msg" style="font-size:13px;color:#61767b"></span></div></div>`;
+    section.innerHTML = `<h2><i class="fa-solid fa-note-sticky"></i> 備註</h2><div id="trip-notes-list"></div>`;
     main.append(section);
     navGrid.style.gridTemplateColumns = "repeat(6,1fr)";
     const btn = el("button", "nav-btn flex flex-col items-center text-slate-400");
     btn.type = "button";
     btn.innerHTML = `<i class="fa-solid fa-note-sticky text-lg"></i><span class="text-[10px] mt-1 font-medium">備註</span>`;
-    btn.addEventListener("click", () => { if (typeof switchTab === "function") switchTab("sec-notes", btn); });
+    btn.addEventListener("click", () => { renderNotes(); if (typeof switchTab === "function") switchTab("sec-notes", btn); });
     navGrid.append(btn);
-    section.querySelector("#trip-notes-save").addEventListener("click", async () => {
-      const msg = section.querySelector("#trip-notes-msg");
-      if (!token) { msg.textContent = "請先登入編輯再儲存。"; return; }
-      state.notes = section.querySelector("#trip-notes-text").value;
-      msg.textContent = "儲存中…";
-      try {
-        if (TRIP_ID !== "hanoi") { const probe = await api("/api/content"); if (probe.trip !== TRIP_ID) throw new Error("後端隔離未確認"); }
-        await api("/api/content", { method: "POST", body: JSON.stringify({ content: state }) });
-        msg.textContent = "已儲存。";
-      } catch (e) { msg.textContent = "儲存失敗：" + e.message; }
-    });
   }
   function renderNotes() {
     ensureNotesTab();
-    const ta = document.getElementById("trip-notes-text");
-    if (ta && document.activeElement !== ta) ta.value = state.notes || window.TRIP_SEED?.notes || "";
+    const wrap = document.getElementById("trip-notes-list");
+    if (!wrap) return;
+    const list = notesList();
+    wrap.innerHTML = "";
+    const msg = el("div"); msg.style.cssText = "font-size:13px;color:#61767b;margin:6px 2px";
+    if (!list.length) wrap.append(el("div", "", "尚無備註。"));
+    list.forEach((note, idx) => {
+      const card = el("div", "bg-white");
+      card.style.cssText = "border-radius:18px;padding:14px 16px;margin-bottom:10px";
+      const head = el("button");
+      head.type = "button";
+      head.style.cssText = "display:flex;width:100%;align-items:center;gap:8px;background:none;border:0;padding:0;text-align:left;font-size:16px;font-weight:700;color:#29484a";
+      head.innerHTML = `<span style="flex:1">${esc(note.title || "備註")}</span><span class="note-arrow" style="color:#93a2a3">▸</span>`;
+      const body = el("div");
+      body.style.cssText = "display:none;white-space:pre-wrap;font-size:14px;line-height:1.65;color:#40565a;margin-top:10px";
+      body.textContent = note.body || "";
+      head.addEventListener("click", () => {
+        const open = body.style.display !== "none";
+        body.style.display = open ? "none" : "block";
+        head.querySelector(".note-arrow").textContent = open ? "▸" : "▾";
+      });
+      card.append(head, body);
+      if (token) {
+        const row = el("div"); row.style.cssText = "display:flex;gap:8px;margin-top:10px";
+        const editBtn = el("button", "edit-button secondary", "編輯"); editBtn.type = "button";
+        editBtn.style.cssText = "padding:6px 14px;border-radius:999px;font-size:13px";
+        const delBtn = el("button", "edit-button secondary", "刪除"); delBtn.type = "button";
+        delBtn.style.cssText = "padding:6px 14px;border-radius:999px;font-size:13px;color:#b91c1c";
+        editBtn.addEventListener("click", () => showNoteForm(wrap, list, idx, msg));
+        delBtn.addEventListener("click", () => { if (window.confirm("確定刪除這條備註？")) saveNotes(list.filter((_, i) => i !== idx), msg); });
+        row.append(editBtn, delBtn); card.append(row);
+      }
+      wrap.append(card);
+    });
+    if (token) {
+      const addBtn = el("button", "edit-button", "＋ 新增備註"); addBtn.type = "button";
+      addBtn.style.cssText = "padding:10px 20px;border-radius:999px;margin-top:4px";
+      addBtn.addEventListener("click", () => showNoteForm(wrap, list, -1, msg));
+      wrap.append(addBtn);
+    } else {
+      const hint = el("div", "", "登入編輯後可新增、編輯備註。");
+      hint.style.cssText = "font-size:13px;color:#93a2a3;margin-top:4px";
+      wrap.append(hint);
+    }
+    wrap.append(msg);
+  }
+  function showNoteForm(wrap, list, idx, msg) {
+    wrap.querySelector(".note-form")?.remove();
+    const form = el("div", "bg-white note-form");
+    form.style.cssText = "border-radius:18px;padding:16px;margin:10px 0";
+    form.innerHTML = `<input id="note-title" placeholder="標題" style="width:100%;border:1px solid #dceceb;border-radius:12px;padding:10px 12px;font-size:15px;margin-bottom:10px"><textarea id="note-body" rows="10" placeholder="內容" style="width:100%;border:1px solid #dceceb;border-radius:12px;padding:12px;font-size:15px;line-height:1.6;resize:vertical"></textarea><div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="note-save" class="edit-button" style="padding:9px 18px;border-radius:999px">儲存</button><button type="button" id="note-cancel" class="edit-button secondary" style="padding:9px 18px;border-radius:999px">取消</button></div>`;
+    if (idx >= 0) { form.querySelector("#note-title").value = list[idx].title || ""; form.querySelector("#note-body").value = list[idx].body || ""; }
+    wrap.append(form);
+    form.scrollIntoView({ behavior: "smooth", block: "center" });
+    form.querySelector("#note-cancel").addEventListener("click", () => form.remove());
+    form.querySelector("#note-save").addEventListener("click", () => {
+      const title = form.querySelector("#note-title").value.trim() || "備註";
+      const bodyText = form.querySelector("#note-body").value;
+      const next = list.map(n => ({ ...n }));
+      if (idx >= 0) next[idx] = { title, body: bodyText }; else next.push({ title, body: bodyText });
+      saveNotes(next, msg);
+    });
   }
   function renderPage() {
     if (!state) return;
