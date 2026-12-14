@@ -563,9 +563,19 @@
         button.dataset.mapCategory = category;
         button.setAttribute("aria-pressed", String(category === "all"));
         button.addEventListener("click", () => { if (typeof filterMapByCategory === "function") filterMapByCategory(category, button); });
+        if (category !== "all") button.style.display = "none";
         legend.append(button);
       };
       makeFilter("全部", "all");
+      const mapToggle = el("button", "map-filter-btn", "展開分類 ▾");
+      mapToggle.type = "button";
+      let mapExpanded = false;
+      mapToggle.addEventListener("click", () => {
+        mapExpanded = !mapExpanded;
+        legend.querySelectorAll(".map-filter-btn[data-map-category]").forEach(b => { if (b.dataset.mapCategory !== "all") b.style.display = mapExpanded ? "" : "none"; });
+        mapToggle.textContent = mapExpanded ? "收起分類 ▴" : "展開分類 ▾";
+      });
+      legend.append(mapToggle);
       [...new Set(all.map(item => categoryMapLabel(item.category || "未分類")).filter(Boolean))].forEach(category => makeFilter(mapCategoryIcon(["景點","住宿","交通","市場"].includes(category) || category.startsWith("海鮮-水產") || category.startsWith("海鮮-市場") || category.startsWith("海鮮-乾貨") ? "attractions" : ["汗蒸幕","頭皮SPA","搓澡按摩","購物","Anma暗黑","SPA","Barber","Bar"].includes(category) ? "entertainment" : "food", category) + " " + category, category));
     }
     if (typeof mapLocations !== "undefined") {
@@ -696,7 +706,22 @@
     };
     makeButton("全部", "all");
     makeButton("♡ 我的最愛", "favorites");
-    categories.forEach(category => makeButton(category, category));
+    const toggle = el("button", `${className} bg-white text-slate-600 border border-slate-200 text-xs px-3 py-1.5 rounded-full font-medium shrink-0`, "展開分類 ▾");
+    toggle.type = "button";
+    let expanded = activeFilter !== "all" && activeFilter !== "favorites";
+    toggle.textContent = expanded ? "收起分類 ▴" : "展開分類 ▾";
+    toggle.addEventListener("click", () => {
+      expanded = !expanded;
+      holder.querySelectorAll(".filter-category-btn").forEach(b => b.style.display = expanded ? "" : "none");
+      toggle.textContent = expanded ? "收起分類 ▴" : "展開分類 ▾";
+    });
+    holder.append(toggle);
+    categories.forEach(category => {
+      makeButton(category, category);
+      const btn = holder.lastElementChild;
+      btn.classList.add("filter-category-btn");
+      if (!expanded) btn.style.display = "none";
+    });
     applyPlaceFilter(section, activeFilter, datasetKey);
   }
 
