@@ -556,27 +556,42 @@
     const legend = document.getElementById("map-category-filter");
     if (legend) {
       legend.replaceChildren();
-      const all = [...state.places.attractions, ...state.places.entertainment, ...state.places.food];
-      const makeFilter = (label, category) => {
-        const button = el("button", "map-filter-btn" + (category === "all" ? " active" : ""), label);
-        button.type = "button";
-        button.dataset.mapCategory = category;
-        button.setAttribute("aria-pressed", String(category === "all"));
-        button.addEventListener("click", () => { if (typeof filterMapByCategory === "function") filterMapByCategory(category, button); });
-        if (category !== "all") button.style.display = "none";
-        legend.append(button);
-      };
-      makeFilter("全部", "all");
-      const mapToggle = el("button", "map-filter-btn", "展開分類 ▾");
-      mapToggle.type = "button";
-      let mapExpanded = false;
-      mapToggle.addEventListener("click", () => {
-        mapExpanded = !mapExpanded;
-        legend.querySelectorAll(".map-filter-btn[data-map-category]").forEach(b => { if (b.dataset.mapCategory !== "all") b.style.display = mapExpanded ? "" : "none"; });
-        mapToggle.textContent = mapExpanded ? "收起分類 ▴" : "展開分類 ▾";
-      });
-      legend.append(mapToggle);
-      [...new Set(all.map(item => categoryMapLabel(item.category || "未分類")).filter(Boolean))].forEach(category => makeFilter(mapCategoryIcon(["景點","住宿","交通","市場"].includes(category) || category.startsWith("海鮮-水產") || category.startsWith("海鮮-市場") || category.startsWith("海鮮-乾貨") ? "attractions" : ["汗蒸幕","頭皮SPA","搓澡按摩","購物","Anma暗黑","SPA","Barber","Bar"].includes(category) ? "entertainment" : "food", category) + " " + category, category));
+      legend.style.display = "flex"; legend.style.flexDirection = "column"; legend.style.gap = "8px";
+      const groups = [["景點", state.places.attractions], ["娛樂", state.places.entertainment], ["美食", state.places.food]];
+      const topRow = el("div"); topRow.style.cssText = "display:flex;flex-wrap:wrap;gap:8px";
+      const allBtn = el("button", "map-filter-btn active", "全部");
+      allBtn.type = "button"; allBtn.dataset.mapCategory = "all";
+      allBtn.addEventListener("click", () => { if (typeof filterMapByCategory === "function") filterMapByCategory("all", allBtn); });
+      topRow.append(allBtn);
+      const groupRows = {};
+      for (const [gname] of groups) {
+        const t = el("button", "map-filter-btn", gname + " ▾");
+        t.type = "button";
+        t.addEventListener("click", () => {
+          const row = groupRows[gname];
+          const open = row.style.display !== "none";
+          Object.values(groupRows).forEach(r => r.style.display = "none");
+          topRow.querySelectorAll(".map-group-toggle").forEach(b => b.textContent = b.dataset.group + " ▾");
+          if (!open) { row.style.display = "flex"; t.textContent = gname + " ▴"; }
+        });
+        t.classList.add("map-group-toggle"); t.dataset.group = gname;
+        topRow.append(t);
+      }
+      legend.append(topRow);
+      for (const [gname, items] of groups) {
+        const row = el("div");
+        row.style.cssText = "display:none;flex-wrap:wrap;gap:8px";
+        const cats = [...new Set(items.map(item => categoryMapLabel(item.category || "未分類")).filter(Boolean))];
+        for (const category of cats) {
+          const key = gname === "景點" ? "attractions" : gname === "娛樂" ? "entertainment" : "food";
+          const button = el("button", "map-filter-btn", mapCategoryIcon(key, category) + " " + category);
+          button.type = "button"; button.dataset.mapCategory = category;
+          button.addEventListener("click", () => { if (typeof filterMapByCategory === "function") filterMapByCategory(category, button); });
+          row.append(button);
+        }
+        groupRows[gname] = row;
+        legend.append(row);
+      }
     }
     if (typeof mapLocations !== "undefined") {
       mapLocations.splice(0, mapLocations.length, ...categoryMap());
