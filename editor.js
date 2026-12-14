@@ -722,13 +722,6 @@
     makeButton("全部", "all");
     makeButton("♡ 我的最愛", "favorites");
     categories.forEach(category => makeButton(category, category));
-    holder.append(toggle);
-    categories.forEach(category => {
-      makeButton(category, category);
-      const btn = holder.lastElementChild;
-      btn.classList.add("filter-category-btn");
-      if (!expanded) btn.style.display = "none";
-    });
     applyPlaceFilter(section, activeFilter, datasetKey);
   }
 
