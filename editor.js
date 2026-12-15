@@ -670,7 +670,8 @@
       } else if (sectionId === "sec-entertainment") {
         const displayCategory = ({ spa: "SPA", barber: "Barber", bar: "Bar" })[category.toLocaleLowerCase()] || category;
         tag.classList.add("bg-purple-100", "text-purple-800");
-        tag.append(document.createTextNode(displayCategory), externalIcon);
+        if (TRIP_ID === "hochiminh") tag.append(externalIcon);
+        else tag.append(document.createTextNode(displayCategory), externalIcon);
       } else {
         const foodTags = {
           "米其林一星": ["⭐ 一星", "bg-amber-100", "text-amber-800"],
@@ -689,7 +690,11 @@
     }
     const datasetKey = sectionId === "sec-food" ? "foodCategory" : sectionId === "sec-entertainment" ? "entCategory" : "placeCategory";
     const filterClass = sectionId === "sec-food" ? "mich-btn" : sectionId === "sec-entertainment" ? "ent-btn" : "place-btn";
-    renderFilters(section, items, datasetKey, filterClass);
+    if (TRIP_ID === "hochiminh" && sectionId === "sec-entertainment") {
+      const holder = section.querySelector(".place-filters");
+      if (holder) { holder.replaceChildren(); holder.style.display = "none"; }
+      applyPlaceFilter(section, "all", datasetKey);
+    } else renderFilters(section, items, datasetKey, filterClass);
   }
 
   function renderFilters(section, items, datasetKey, className) {
