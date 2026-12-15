@@ -149,33 +149,36 @@
     // 長按拖曳改變順序
     box.querySelectorAll(".card").forEach(function(card){
       var timer=null,dragging=false,startY=0;
-      card.style.touchAction="pan-y";
-      card.addEventListener("pointerdown",function(e){
-        if(e.target.closest("button"))return;
-        startY=e.clientY;
+      function begin(y){
+        startY=y;
         timer=setTimeout(function(){
-          dragging=true;card.style.opacity=".85";card.style.boxShadow="0 12px 30px rgba(0,0,0,.25)";card.style.position="relative";card.style.zIndex="10";
-          if(navigator.vibrate)navigator.vibrate(30);
+          dragging=true;card.style.opacity=".85";card.style.boxShadow="0 12px 30px rgba(0,0,0,.25)";card.style.position="relative";card.style.zIndex="10";card.style.transform="scale(1.02)";
+          if(navigator.vibrate)navigator.vibrate(40);
         },450);
-      });
-      card.addEventListener("pointermove",function(e){
-        if(!dragging){if(Math.abs(e.clientY-startY)>10)clearTimeout(timer);return}
-        e.preventDefault();
+      }
+      function move(y){
+        if(!dragging){if(Math.abs(y-startY)>10)clearTimeout(timer);return}
         var cards=[].slice.call(box.querySelectorAll(".card"));
-        var after=cards.filter(function(c){return c!==card}).find(function(c){var r=c.getBoundingClientRect();return e.clientY<r.top+r.height/2});
+        var after=cards.filter(function(c){return c!==card}).find(function(c){var r=c.getBoundingClientRect();return y<r.top+r.height/2});
         if(after)box.insertBefore(card,after);else box.appendChild(card);
-      });
-      function end(e){
+      }
+      function end(){
         clearTimeout(timer);
         if(dragging){
-          dragging=false;card.style.opacity="";card.style.boxShadow="";card.style.zIndex="";
+          dragging=false;card.style.opacity="";card.style.boxShadow="";card.style.zIndex="";card.style.transform="";
           var st=load();st.order=[].slice.call(box.querySelectorAll(".card")).map(function(c){return c.getAttribute("data-card-id")});save(st);
-          var a=card.querySelector("a");if(a){var block=function(ev){ev.preventDefault();ev.stopPropagation()};a.addEventListener("click",block,{capture:true,once:true});setTimeout(function(){a.removeEventListener("click",block,{capture:true})},300)}
+          var a=card.querySelector("a");if(a){var block=function(ev){ev.preventDefault();ev.stopPropagation()};a.addEventListener("click",block,{capture:true,once:true});setTimeout(function(){a.removeEventListener("click",block,{capture:true})},400)}
         }
       }
-      card.addEventListener("pointerup",end);
-      card.addEventListener("pointercancel",end);
-      card.addEventListener("contextmenu",function(e){if(dragging)e.preventDefault()});
+      card.addEventListener("touchstart",function(e){if(e.target.closest("button"))return;begin(e.touches[0].clientY)},{passive:true});
+      card.addEventListener("touchmove",function(e){if(dragging)e.preventDefault();move(e.touches[0].clientY)},{passive:false});
+      card.addEventListener("touchend",end);
+      card.addEventListener("touchcancel",end);
+      card.addEventListener("mousedown",function(e){if(e.target.closest("button"))return;begin(e.clientY)});
+      card.addEventListener("mousemove",function(e){move(e.clientY)});
+      card.addEventListener("mouseup",end);
+      card.addEventListener("contextmenu",function(e){e.preventDefault()});
+      card.querySelectorAll("a").forEach(function(a){a.draggable=false;a.addEventListener("dragstart",function(e){e.preventDefault()})});
     });
   }
   document.getElementById("add-form").addEventListener("submit",function(e){
