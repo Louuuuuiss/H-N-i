@@ -434,7 +434,7 @@
     document.title = state.title || "旅行行程";
     const installTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (installTitle) installTitle.content = state.title || "旅行行程";
     const applicationTitle = document.querySelector('meta[name="application-name"]'); if (applicationTitle) applicationTitle.content = state.title || "旅行行程";
-    const flag = document.querySelector("header .text-2xl"); if (flag && state.flag) flag.textContent = state.flag;
+    const flag = document.querySelector("header .text-2xl"); if (flag && state.flag) { const pts=[...state.flag].map(c=>c.codePointAt(0)); if(pts.length===2&&pts.every(p=>p>=0x1F1E6&&p<=0x1F1FF)){const code=pts.map(p=>String.fromCharCode(p-0x1F1E6+97)).join(""); flag.innerHTML='<img src="https://flagcdn.com/w80/'+code+'.png" alt="" style="width:38px;border-radius:5px;box-shadow:0 1px 4px rgba(0,0,0,.25);vertical-align:middle" onerror="this.outerHTML=\''+state.flag+'\'">';} else flag.textContent = state.flag; }
     const title = document.querySelector("header h1"); if (title) title.textContent = state.title;
     const date = document.querySelector("header p");
     if (date) {
