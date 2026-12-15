@@ -1255,7 +1255,7 @@
       .editor-empty{padding:24px 16px;text-align:center;border:1px dashed #b8d8d6;border-radius:16px;color:#7b9092;background:#fff;font-size:13px}
       /* Teal editor workspace styled to match the live travel planner. */
       .editor-overlay{padding:18px;background:rgba(28,56,57,.42);backdrop-filter:blur(5px)}
-      .editor-panel,.editor-panel.wide{width:min(100%,900px);max-height:min(92vh,900px);padding:22px;background:#f4f8f7;border:1px solid #dceceb;border-radius:24px;color:#173b40;box-shadow:0 24px 70px rgba(18,65,68,.2)}
+      .editor-panel{width:min(100%,440px);background:#fff}.editor-panel.wide{width:min(100%,900px);max-height:min(92vh,900px);padding:22px;background:#f4f8f7;border:1px solid #dceceb;border-radius:24px;color:#173b40;box-shadow:0 24px 70px rgba(18,65,68,.2)}
       .editor-heading{position:sticky;top:-22px;z-index:12;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:-22px -22px 16px;padding:18px 22px 14px;background:linear-gradient(145deg,#fff 30%,#eaf8f6);border-bottom:1px solid #dceceb;border-radius:24px 24px 0 0}
       .editor-heading h2{margin:2px 0;font-size:21px;font-weight:800;color:#173b40}
       .editor-heading p,.editor-section-intro p,.days-toolbar p{margin:3px 0 0;color:#7b9092;font-size:12px;line-height:1.55}
