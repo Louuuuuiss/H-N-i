@@ -1495,6 +1495,9 @@
               if (!remoteFlight[k] || remoteFlight[k] === "09:00") remoteFlight[k] = v;
             }
           });
+          if (seedState.title) state.title = seedState.title;
+          if (seedState.dateRange) state.dateRange = seedState.dateRange;
+          if (seedState.flag) state.flag = seedState.flag;
           state.seedVersion = seedState.seedVersion;
         } else if (remoteTotal < seedTotal / 2) {
           for (const key of keys) { const have = new Set((state.places[key]||[]).map(p=>p.name)); for (const p of (seedPlaces?.[key]||[])) if (!have.has(p.name)) state.places[key].push(p); }
