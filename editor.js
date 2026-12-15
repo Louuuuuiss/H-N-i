@@ -293,7 +293,7 @@
 
   const CURRENCY_PATTERNS = [
     ["KRW", /(?:₩|krw|韓元|韓幣|원)\s*(\d[\d.,]*)\s*(萬|千|k)?|(\d[\d.,]*)\s*(萬|千|k)?\s*(?:₩|krw|韓元|韓幣|원)/gi],
-    ["VND", /(?:vnd|₫)\s*(\d[\d.,]*)\s*(k|m|million|triệu|tr)?|(\d[\d.,]*)\s*(k|m|million|triệu|tr|vnd|₫|đ)(?![a-z])/gi],
+    ["VND", /(?:vnd|₫|越盾)\s*(\d[\d.,]*)\s*(萬|k|m|million|triệu|tr)?|(\d[\d.,]*)\s*(萬|k|m|million|triệu|tr)?\s*(?:vnd|₫|đ|越盾)(?![a-z])/gi],
     ["TWD", /(?:nt\$|twd|台幣|新台幣)\s*(\d[\d.,]*)|(\d[\d.,]*)\s*(?:nt\$|twd|台幣|新台幣|元)/gi],
     ["JPY", /(?:¥|jpy|日圓|日幣)\s*(\d[\d.,]*)\s*(萬|千)?|(\d[\d.,]*)\s*(萬|千)?\s*(?:¥|jpy|日圓|日幣)/gi],
     ["THB", /(?:฿|thb|泰銖)\s*(\d[\d.,]*)|(\d[\d.,]*)\s*(?:฿|thb|泰銖)/gi],
