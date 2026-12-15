@@ -660,7 +660,7 @@
 
       const detail = el("div", "flex-1 min-w-0 pr-2"); detail.append(el("h3", "font-bold text-sm text-slate-800", item.name), el("p", "text-xs text-slate-500 mt-0.5", item.description));
       const tag = el("a", "place-tag text-[11px] px-2 py-1 rounded-md shrink-0 inline-flex items-center gap-1 hover:brightness-95 transition");
-      tag.href = (TRIP_ID === "hochiminh" && sectionId === "sec-entertainment") ? "javascript:void(0)" : (safeUrl(item.url) || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(item.name));
+      tag.href = safeUrl(item.url) || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(item.name);
       tag.target = "_blank"; tag.rel = "noopener noreferrer";
       const externalIcon = el("i", "fa-solid fa-arrow-up-right-from-square");
       externalIcon.setAttribute("aria-hidden", "true");
