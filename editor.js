@@ -762,7 +762,7 @@
   function showDialog(content, wide = false) {
     closeDialog();
     const overlay = el("div", "editor-overlay"); overlay.id = "trip-editor-overlay";
-    const panel = el("div", `editor-panel${wide ? " wide" : ""}`); panel.innerHTML = content;
+    const panel = el("div", `editor-panel${wide ? " wide" : ""}${content.includes("login-form") ? " login-panel" : ""}`); panel.innerHTML = content;
     overlay.append(panel); overlay.addEventListener("click", event => {
       if (!event.target.closest("[data-close]")) return;
       if (panel.querySelector("#trip-form") && editorHasUnsavedChanges && !window.confirm("有尚未儲存的修改，確定離開編輯畫面嗎？")) return;
@@ -1362,6 +1362,7 @@
       .trip-day-badges{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:0 0 auto;max-width:58%}
       .trip-day-expense{display:inline-flex;align-items:center;justify-content:center;padding:6px 9px;border-radius:999px;background:#e7f5f2;color:#167c78;font-size:10px;font-weight:750;line-height:1.25;text-align:right;white-space:nowrap}
       @media(max-width:640px){.trip-day-badges{max-width:52%}.trip-day-expense{padding:5px 7px;font-size:9px;white-space:normal}}
+      .editor-overlay:has(.login-panel){align-items:center!important;justify-content:center!important;padding:18px!important}.editor-panel.login-panel{width:min(100%,440px)!important;max-width:440px!important;height:auto!important;max-height:92vh!important;border-radius:16px!important;padding:20px!important;background:#fff!important;margin:auto!important}
     `; document.head.append(style);
   }
 
