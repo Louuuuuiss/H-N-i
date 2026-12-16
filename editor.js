@@ -201,8 +201,9 @@
       const low = daily.temperature_2m_min?.[index];
       const code = Number(daily.weather_code?.[index]);
       if (index < 0 || high == null || low == null) { output.textContent = "—°"; return; }
-      output.textContent = weatherIcon(code, 1) + " " + Math.round(Number(high)) + "°/" + Math.round(Number(low)) + "°";
-      output.title = weatherDescription(code) + " · 最高 " + Math.round(Number(high)) + "°C，最低 " + Math.round(Number(low)) + "°C";
+      const isClimate = (data.climateDates || []).includes(button.dataset.weatherDate || "");
+      output.textContent = (isClimate ? "🌡️ " : weatherIcon(code, 1) + " ") + Math.round(Number(high)) + "°/" + Math.round(Number(low)) + "°";
+      output.title = (isClimate ? "氣候推估（超出16天預報範圍）" : weatherDescription(code)) + " · 最高 " + Math.round(Number(high)) + "°C，最低 " + Math.round(Number(low)) + "°C";
     });
     const credit = document.getElementById("trip-weather-credit");
     if (credit) {
@@ -211,8 +212,9 @@
       const region = [data.place || location, data.country].filter(Boolean).join(", ");
       const high = daily.temperature_2m_max?.[index], low = daily.temperature_2m_min?.[index];
       const code = Number(daily.weather_code?.[index]);
+      const isClimate = (data.climateDates || []).includes(date);
       credit.textContent = index >= 0 && high != null && low != null
-        ? region + " · " + weatherIcon(code, 1) + " " + weatherDescription(code) + " · 最高 " + Math.round(Number(high)) + "° / 最低 " + Math.round(Number(low)) + "° · By Open-Meteo"
+        ? region + " · " + (isClimate ? "🌡️ 氣候推估" : weatherIcon(code, 1) + " " + weatherDescription(code)) + " · 最高 " + Math.round(Number(high)) + "° / 最低 " + Math.round(Number(low)) + "°" + (isClimate ? "（超出16天預報範圍，僅供參考）" : "") + " · By Open-Meteo"
         : region + " · 當日天氣預報尚未提供 · By Open-Meteo";
       credit.title = "行程日期：" + (state.days[activeDayIndex]?.date || "未設定日期");
     }
@@ -229,9 +231,28 @@
       current: "temperature_2m,weather_code,is_day", daily: "weather_code,temperature_2m_max,temperature_2m_min", timezone: "auto", forecast_days: "16"
     });
     const weatherResponse = await fetch("https://api.open-meteo.com/v1/forecast?" + query);
-    if (!weatherResponse.ok) throw new Error("天氣資料暫時無法讀取");
-    const weather = await weatherResponse.json();
-    return { place: place.name, country: place.country, current: weather.current, daily: weather.daily };
+    const weather = weatherResponse.ok ? await weatherResponse.json() : {};
+    const daily = weather.daily || { time: [], weather_code: [], temperature_2m_max: [], temperature_2m_min: [] };
+    const tripDates = (state?.days || []).map(d => resolveTripDate(d.date)).filter(Boolean).sort();
+    const missing = tripDates.filter(d => !(daily.time || []).includes(d));
+    const climateDates = [];
+    if (missing.length) {
+      try {
+        const cq = new URLSearchParams({ latitude: String(place.latitude), longitude: String(place.longitude), start_date: missing[0], end_date: missing[missing.length - 1], models: "MRI_AGCM3_2_S", daily: "temperature_2m_max,temperature_2m_min" });
+        const cres = await fetch("https://climate-api.open-meteo.com/v1/climate?" + cq);
+        if (cres.ok) {
+          const climate = await cres.json();
+          (climate.daily?.time || []).forEach((t, i) => {
+            if (!missing.includes(t)) return;
+            daily.time.push(t); daily.weather_code.push(null);
+            daily.temperature_2m_max.push(climate.daily.temperature_2m_max?.[i]);
+            daily.temperature_2m_min.push(climate.daily.temperature_2m_min?.[i]);
+            climateDates.push(t);
+          });
+        }
+      } catch (e) {}
+    }
+    return { place: place.name, country: place.country, current: weather.current, daily, climateDates };
   }
   function refreshTripWeather() {
     const location = String(state?.weatherLocation || "").trim();
