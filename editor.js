@@ -314,7 +314,7 @@
         const amount = decimalAmount ? Number(cleanRaw.replace(",", ".")) : Number(cleanRaw.replace(/[,.]/g, ""));
         if (!Number.isFinite(amount) || amount <= 0) continue;
         const multiplier = unit === "k" || unit === "千" ? 1e3 : unit === "萬" ? 1e4 : ["m", "million", "tr", "triệu"].includes(unit) ? 1e6 : 1;
-        if (!(currency in totals)) totals[currency] = amount * multiplier; // 每項只計第一個價格，備選/尺寸不重複加總
+        totals[currency] = (totals[currency] || 0) + amount * multiplier; // 同一項內所有金額加總（區間取上限，如10-30萬計30萬）
       }
     }
     return totals;
