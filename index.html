@@ -34,7 +34,7 @@
 </style>
 </head>
 <body>
-<header><div class="wrap"><span class="flag">✈️</span><div style="flex:1"><h1>旅遊行程</h1><p>選擇國家，查看各自獨立的行程</p></div><button type="button" id="login-btn" style="border:0;background:rgba(255,255,255,.18);color:#fff;padding:0 14px;height:40px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer">登入編輯</button><button type="button" id="refresh" aria-label="重新整理" title="重新整理" style="border:0;background:rgba(255,255,255,.18);color:#fff;width:40px;height:40px;border-radius:999px;font-size:19px;cursor:pointer">↻</button></div></header>
+<header><div class="wrap"><span class="flag">✈️</span><div style="flex:1"><h1>旅遊行程</h1><p>選擇國家，查看各自獨立的行程</p></div><button type="button" id="login-btn" style="border:0;background:rgba(255,255,255,.18);color:#fff;padding:0 14px;height:40px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer">登入編輯</button><button type="button" id="share-btn" aria-label="分享" title="分享" style="border:0;background:rgba(255,255,255,.18);color:#fff;width:40px;height:40px;border-radius:999px;font-size:17px;cursor:pointer">🔗</button><button type="button" id="refresh" aria-label="重新整理" title="重新整理" style="border:0;background:rgba(255,255,255,.18);color:#fff;width:40px;height:40px;border-radius:999px;font-size:19px;cursor:pointer">↻</button></div></header>
 <main>
   <h2>🌏 國家行程</h2>
   <div id="cards"></div>
@@ -233,6 +233,7 @@
     });
     ov.querySelector("input").focus();
   });
+  document.getElementById("share-btn").addEventListener("click",async function(){var data={title:"旅遊行程",text:"旅遊行程 - 選擇國家，查看各自獨立的行程",url:location.origin+location.pathname};try{if(navigator.share){await navigator.share(data)}else{await navigator.clipboard.writeText(data.url);alert("連結已複製："+data.url)}}catch(e){}});
   document.getElementById("refresh").addEventListener("click",function(){var u=new URL(location.href);u.searchParams.set("r",Date.now());location.replace(u.toString())});
   render();
   pullCloud();

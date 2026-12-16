@@ -449,6 +449,19 @@
       saveNotes(next, msg);
     });
   }
+  function ensureShareButton() {
+    if (document.getElementById("trip-share-btn")) return;
+    const headerRow = document.querySelector("header > div") || document.querySelector("header");
+    if (!headerRow) return;
+    const btn = el("button", "", "🔗");
+    btn.id = "trip-share-btn"; btn.type = "button"; btn.title = "分享"; btn.setAttribute("aria-label", "分享");
+    btn.style.cssText = "border:0;background:#0f766e;color:#fff;width:40px;height:40px;border-radius:999px;font-size:17px;cursor:pointer;flex:none";
+    btn.addEventListener("click", async () => {
+      const data = { title: state?.title || document.title, text: state?.title || document.title, url: location.origin + location.pathname };
+      try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); alert("連結已複製：" + data.url); } } catch (err) {}
+    });
+    headerRow.append(btn);
+  }
   function renderPage() {
     if (!state) return;
     const savedPageScroll = window.scrollY;
@@ -466,6 +479,7 @@
         ? monthNames[Number(matches[0][1]) - 1] + " " + matches[0][2].padStart(2, "0") + " — " + monthNames[Number(matches[1][1]) - 1] + " " + matches[1][2].padStart(2, "0") + (daysCount ? "　·　" + daysCount + " DAYS" : "")
         : (tripHeaderDateRange() + (daysCount ? "　·　" + daysCount + " DAYS" : ""));
     }
+    ensureShareButton();
     refreshTripWeather();
     renderFlightSummary();
     renderNotes();
